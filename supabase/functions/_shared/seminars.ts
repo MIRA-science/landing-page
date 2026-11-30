@@ -21,12 +21,20 @@ const TOKEN_MAX_SECONDS = 300;
 
 export const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 
-// The caller's network address, as the extensions page reads it: Cloudflare's cf-connecting-ip when present (a caller
-// cannot set it), otherwise the first address in x-forwarded-for. The database keeps only a salted hash of it.
+// The caller's network address, for the write limits: Cloudflare's cf-connecting-ip, which Cloudflare sets in front of
+// Supabase and a caller cannot. x-forwarded-for is never read: a caller can put any address at its start (Supabase
+// discussion 34647). Without cf-connecting-ip every caller shares one count; DEPLOY.md says how to check which it is.
+// The database keeps only a salted hash of the address.
 export function callerAddress(req: Request): string {
-  const cf = (req.headers.get('cf-connecting-ip') ?? '').trim();
-  if (cf) return cf;
-  return (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim();
+  return (req.headers.get('cf-connecting-ip') ?? '').trim();
+}
+
+// An address with most of it hidden, for telling an account's proven owner where its invite goes: the first character
+// of the part before the @, and the whole domain ("a•••@example.org").
+export function maskEmail(email: string): string {
+  const at = email.lastIndexOf('@');
+  if (at < 1) return '•••';
+  return email.slice(0, 1) + '•••' + email.slice(at);
 }
 
 // A refusal raised by a seminar function (code P0001) is written for people and is shown as it is; anything else is not.

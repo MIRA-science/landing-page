@@ -10,6 +10,7 @@
 // POST { action: "save-speaker", id?, name, affiliation, link }
 // POST { action: "delete-speaker", id }
 // POST { action: "delete-registration", id }
+// POST { action: "delete-registrations", ids }
 // POST { action: "mark-invited", ids }
 // POST { action: "set-atproto", id, uri }
 //
@@ -114,6 +115,15 @@ Deno.serve(async (req) => {
 
       case 'delete-registration': {
         const { data, error } = await admin.rpc('seminar_delete_registration', { p_admin, p_id: idOrNull(body.id) });
+        return error ? refusal(req, error) : reply(req, 200, data);
+      }
+
+      case 'delete-registrations': {
+        const ids = Array.isArray(body.ids) ? body.ids : [];
+        if (!ids.length || ids.length > 2000 || !ids.every((x: unknown) => UUID.test(str(x)))) {
+          return reply(req, 400, { error: 'Choose the registrations to delete.' });
+        }
+        const { data, error } = await admin.rpc('seminar_admin_delete_registrations', { p_admin, p_ids: ids });
         return error ? refusal(req, error) : reply(req, 200, data);
       }
 
