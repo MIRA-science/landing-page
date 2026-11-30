@@ -1,25 +1,26 @@
 // Seminar admin actions, for library admins (the same check as library-admin): add or edit a session, its speakers, and
 // its recording link; add, edit, or delete a speaker; delete a session nobody registered for; delete a
-// registration; and record the ATProto event record that an admin published from the page as MIRA's account.
+// registration; mark registrations as invited after adding them to the calendar invite by hand; and record the ATProto
+// event record that an admin published from the page as MIRA's account.
 // Admins read registrations straight from their table, which only they may read. No answer holds a Meet link.
 //
-// POST { action: "check" }
+// POST { action: "check" }             answers { admin, calendar, publisher }
 // POST { action: "save-session", id?, starts_at, ends_at, title, abstract, status, recording_url, speaker_ids }
 // POST { action: "delete-session", id }
 // POST { action: "save-speaker", id?, name, affiliation, link }
 // POST { action: "delete-speaker", id }
 // POST { action: "delete-registration", id }
+// POST { action: "mark-invited", ids }
 // POST { action: "set-atproto", id, uri }
 //
 // When the calendar step is on, saving a scheduled session creates its calendar event and Meet link, or updates the
-// event's time and title. SEMINAR_ATPROTO_DID, when set, is the only account whose event records are accepted.
+// event's time and title. SEMINAR_ATPROTO_DID is MIRA's ATProto account, the only one whose event records are accepted;
+// while it is not set, set-atproto refuses.
 import { admin, preflight, reply } from '../_shared/library.ts';
 import {
-  AtprotoError, EVENT, GENERIC, UUID, calendarMode, createCalendarEvent, getRecord, parseAtUri, refusal, resolveDid,
-  str, updateCalendarEvent,
+  AtprotoError, EVENT, GENERIC, UUID, calendarMode, createCalendarEvent, getRecord, parseAtUri, publisherDid, refusal,
+  resolveDid, str, updateCalendarEvent,
 } from '../_shared/seminars.ts';
-
-const PUBLISHER = (Deno.env.get('SEMINAR_ATPROTO_DID') ?? '').trim();
 
 const idOrNull = (v: unknown) => (UUID.test(str(v)) ? str(v) : null);
 const textOrNull = (v: unknown) => (typeof v === 'string' ? v : null);
@@ -46,7 +47,8 @@ Deno.serve(async (req) => {
 
     switch (body?.action) {
       case 'check':
-        return reply(req, 200, { admin: true, calendar: calendarMode() });
+        // publisher is MIRA's ATProto account (public anyway), so the page can refuse another account before writing.
+        return reply(req, 200, { admin: true, calendar: calendarMode(), publisher: publisherDid() });
 
       case 'save-session': {
         const starts = isoOrNull(body.starts_at);
@@ -83,7 +85,7 @@ Deno.serve(async (req) => {
             }
           } catch (e) {
             console.error('calendar step failed', data.id, e instanceof Error ? e.message : e);
-            calendar_error = 'The session is saved, but its calendar event could not be made or changed.';
+            calendar_error = 'The session is saved. Its calendar event could not be created or updated.';
           }
         }
         return reply(req, 200, { id: data.id, calendar_error });
@@ -115,11 +117,23 @@ Deno.serve(async (req) => {
         return error ? refusal(req, error) : reply(req, 200, data);
       }
 
+      case 'mark-invited': {
+        const ids = Array.isArray(body.ids) ? body.ids : [];
+        if (!ids.length || ids.length > 2000 || !ids.every((x: unknown) => UUID.test(str(x)))) {
+          return reply(req, 400, { error: 'Choose the registrations to mark.' });
+        }
+        const { data, error } = await admin.rpc('seminar_admin_mark_invited', { p_admin, p_ids: ids });
+        return error ? refusal(req, error) : reply(req, 200, data);
+      }
+
       case 'set-atproto': {
+        // Fail closed: with no publishing account set, no event record is accepted.
+        const publisher = publisherDid();
+        if (!publisher) return reply(req, 400, { error: 'Publishing to ATProto is off until MIRA’s ATProto account is set.' });
         const id = idOrNull(body.id);
         const at = parseAtUri(str(body.uri));
         if (!id || !at || at.collection !== EVENT) return reply(req, 400, { error: 'That is not the address of a calendar event record.' });
-        if (PUBLISHER && at.did !== PUBLISHER) return reply(req, 400, { error: 'Sign in with MIRA’s own ATProto account to publish.' });
+        if (at.did !== publisher) return reply(req, 400, { error: 'Sign in with MIRA’s own ATProto account to publish.' });
         let record;
         try {
           const identity = await resolveDid(at.did);
