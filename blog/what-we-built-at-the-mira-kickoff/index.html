@@ -162,7 +162,7 @@
   .menu-toggle .ico-close{display:none}
   nav.open .menu-toggle .ico-menu{display:none}
   nav.open .menu-toggle .ico-close{display:block}
-  @media(max-width:760px){
+  @media(max-width:900px){
     .nav-right{gap:10px}
     .menu-toggle{display:inline-flex}
     .nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;padding:6px 22px 14px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 12px 24px -16px rgba(0,0,0,.25)}
@@ -172,6 +172,7 @@
     .nav-links a:last-child{border-bottom:0}
   }
   @media(max-width:380px){.nav-right{gap:8px}.nav-cta{white-space:nowrap;padding:9px 11px;font-size:13px}}
+  @media(min-width:901px){.nav-links a,.nav-cta{white-space:nowrap}}
 
   /* buttons */
   .btn{font-size:15px;font-weight:500;padding:13px 24px;border-radius:8px;display:inline-flex;align-items:center;gap:9px;transition:all .22s ease;cursor:pointer}
@@ -641,7 +642,7 @@
     btn.addEventListener('click',()=>set(!nav.classList.contains('open')));
     links.addEventListener('click',e=>{if(e.target.closest('a'))set(false);});
     addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){set(false);btn.focus();}});
-    matchMedia('(min-width:761px)').addEventListener('change',e=>{if(e.matches)set(false);});
+    matchMedia('(min-width:901px)').addEventListener('change',e=>{if(e.matches)set(false);});
   })();
   const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.14});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
