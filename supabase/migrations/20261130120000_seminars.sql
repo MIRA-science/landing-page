@@ -288,8 +288,8 @@ revoke execute on function private.seminar_text, private.seminar_link, private.s
 -- Registration ------------------------------------------------------------------------------------------------------
 
 -- Counts one registration attempt from p_caller, the network address seminar-register read from the request
--- (Cloudflare's cf-connecting-ip when present, otherwise the first address in x-forwarded-for), and returns the
--- attempt's id for seminar_register. An IPv4 caller is counted by its address, an IPv6 caller by its /64 block, and
+-- (Cloudflare's cf-connecting-ip only; x-forwarded-for is never read), and returns the attempt's id for
+-- seminar_register. An IPv4 caller is counted by its address, an IPv6 caller by its /64 block, and
 -- callers whose address cannot be read share one count. Only a salted hash is stored. The lock makes concurrent
 -- attempts count one after another. Raises when the address has made 60 attempts in the last hour; the message is
 -- shown to the visitor. Attempts are not counted for everyone together, so failed attempts cannot block the page.
@@ -341,7 +341,9 @@ $$;
 -- has already checked the service-auth token whose id (its jti, with its issuer) is p_token_key and which expires at
 -- p_token_expires, and read the RSVP record at p_rsvp_uri from p_did's own repository; p_handle is the handle that the
 -- DID document names and that resolves back to p_did, or null. A token is accepted once: a second use is refused,
--- even when the first saved nothing new. Registration closes when the session starts.
+-- even when the first saved nothing new. Registration closes p_close_minutes before the session starts:
+-- seminar-register passes 60 while the calendar step is off, since admins then add the registrants to the invite by hand
+-- in that last hour, and 0 once the step adds each registrant as they register. Left out, it is 60.
 create function public.seminar_register(
   p_session_id uuid,
   p_email text,
@@ -352,7 +354,8 @@ create function public.seminar_register(
   p_handle text default null,
   p_rsvp_uri text default null,
   p_token_key text default null,
-  p_token_expires timestamptz default null
+  p_token_expires timestamptz default null,
+  p_close_minutes integer default 60
 ) returns jsonb
   language plpgsql volatile security definer set search_path = ''
 as $$
@@ -379,6 +382,12 @@ begin
   end if;
   if v_session.starts_at <= now() then
     raise exception 'Registration closed when the session began.';
+  end if;
+  if p_close_minutes is null or p_close_minutes not in (0, 60) then
+    raise exception 'The registration could not be saved. Try again.';
+  end if;
+  if v_session.starts_at - make_interval(mins => p_close_minutes) <= now() then
+    raise exception 'Registration closes one hour before the session starts.';
   end if;
 
   v_email := private.seminar_email(p_email);

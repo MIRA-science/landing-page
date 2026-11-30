@@ -358,6 +358,15 @@ export function calendarMode(): CalendarMode {
   return v === 'stub' || v === 'google' ? v : 'off';
 }
 
+// When registration closes, in minutes before a session starts; it follows the calendar mode. While the calendar step is
+// off, admins add the registrants to each session's invite by hand, so registration closes an hour before the start
+// and they add the last ones in that hour. Once the step is on, each registrant is added as they register, and
+// registration stays open until the start. seminar-register tells the page this number and passes it to
+// seminar_register, which enforces it.
+export function closeMinutes(): 0 | 60 {
+  return calendarMode() === 'off' ? 60 : 0;
+}
+
 export interface CalendarSession {
   id: string;
   title: string;

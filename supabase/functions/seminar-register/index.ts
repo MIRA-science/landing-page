@@ -4,6 +4,8 @@
 //
 // POST { session_id, email, way: "email", name, trap }
 // POST { session_id, email, way: "atproto", did, handle, rsvp_uri, proof, trap }
+// POST { action: "closing" } answers { closes_minutes_before }: how long before a session starts registration closes
+// (closeMinutes, which follows the calendar mode). It counts and saves nothing.
 //
 // 1. Counts the attempt against the write limit (seminar_note_attempt), before anything else.
 // 2. For ATProto: checks proof that the caller controls the account. "proof" is a service-auth token the visitor's own
@@ -20,8 +22,8 @@
 // The answer never holds the Meet link.
 import { admin, preflight, reply } from '../_shared/library.ts';
 import {
-  AtprotoError, DID_RE, GENERIC, GOING, RSVP, UUID, addCalendarGuest, calendarMode, callerAddress, confirmedHandle,
-  getRecord, parseAtUri, refusal, resolveDid, str, verifyServiceToken,
+  AtprotoError, DID_RE, GENERIC, GOING, RSVP, UUID, addCalendarGuest, calendarMode, callerAddress, closeMinutes,
+  confirmedHandle, getRecord, parseAtUri, refusal, resolveDid, str, verifyServiceToken,
 } from '../_shared/seminars.ts';
 
 Deno.serve(async (req) => {
@@ -31,6 +33,7 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(req, 400, { error: GENERIC });
+    if (body.action === 'closing') return reply(req, 200, { closes_minutes_before: closeMinutes() });
 
     // The spam trap: a field people never see, so only a program fills it in.
     if (str(body.trap)) return reply(req, 400, { error: 'This could not be saved.' });
@@ -45,7 +48,10 @@ Deno.serve(async (req) => {
 
     let args: Record<string, string | number | null>;
     if (way === 'email') {
-      args = { p_session_id: sessionId, p_email: email, p_way: 'email', p_attempt_id: attempt.data, p_name: str(body.name) };
+      args = {
+        p_session_id: sessionId, p_email: email, p_way: 'email', p_attempt_id: attempt.data, p_name: str(body.name),
+        p_close_minutes: closeMinutes(),
+      };
     } else if (way === 'atproto') {
       const did = str(body.did);
       const rsvpUri = str(body.rsvp_uri);
@@ -77,7 +83,7 @@ Deno.serve(async (req) => {
 
       args = {
         p_session_id: sessionId, p_email: email, p_way: 'atproto', p_attempt_id: attempt.data, p_did: did, p_handle: handle,
-        p_rsvp_uri: rsvpUri, p_token_key: token.key, p_token_expires: token.expires,
+        p_rsvp_uri: rsvpUri, p_token_key: token.key, p_token_expires: token.expires, p_close_minutes: closeMinutes(),
       };
     } else {
       return reply(req, 400, { error: 'Choose how to register.' });
