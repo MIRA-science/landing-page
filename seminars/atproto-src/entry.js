@@ -61,7 +61,7 @@ async function call(agent, method, init) {
   const res = await agent.handle(`/xrpc/${method}`, init);
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    const err = new Error((data && data.message) || `The account's server answered ${res.status}.`);
+    const err = new Error((data && data.message) || `The account’s server answered ${res.status}.`);
     err.status = res.status;
     err.code = data && data.error;
     throw err;
@@ -79,9 +79,9 @@ export async function putRecord(signedIn, collection, record, rkey) {
 }
 
 // A service-auth token from the account's own server, signed with the account's key, for one audience and one method,
-// expiring after seconds (com.atproto.server.getServiceAuth).
-export async function serviceAuth(signedIn, aud, lxm, seconds) {
-  const q = new URLSearchParams({ aud, lxm, exp: String(Math.floor(Date.now() / 1000) + seconds) });
+// expiring at exp, in seconds since 1970 by a server's clock rather than the browser's (com.atproto.server.getServiceAuth).
+export async function serviceAuth(signedIn, aud, lxm, exp) {
+  const q = new URLSearchParams({ aud, lxm, exp: String(exp) });
   const data = await call(signedIn.agent, `com.atproto.server.getServiceAuth?${q}`, { method: 'GET' });
   if (!data || typeof data.token !== 'string') throw new Error('The account’s server sent no token.');
   return data.token;
