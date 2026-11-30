@@ -804,7 +804,7 @@
   const AT_FAILED='Something went wrong on your account’s server. Try again in a minute.';
   function shown(err){
     if(err&&err.plain)return err.message;
-    console.error('Not shown to the visitor:',str(err&&err.message),err);
+    console.error('[seminars] not shown to the visitor:',str(err&&err.message),err);
     return AT_FAILED;
   }
   // A function's refusals are written for people ({error}); anything else gets the generic message.
@@ -1155,7 +1155,7 @@
     if(err&&err.plain)return err.message;
     if(err&&err.code==='access_denied')return 'The sign-in was cancelled. Nothing was saved.';
     const m=str(err&&err.message);
-    if(/resolve|not found|could not|handle/i.test(m)&&!/server answered/i.test(m)){console.error('Not shown to the visitor:',m,err);return 'That handle could not be found. Check it and try again.';}
+    if(/resolve|not found|could not|handle/i.test(m)&&!/server answered/i.test(m)){console.error('[seminars] not shown to the visitor:',m,err);return 'That handle could not be found. Check it and try again.';}
     return shown(err);
   }
   // The same answer whether or not the address or the account was registered already: the server does not say which.
@@ -1264,8 +1264,8 @@
   // Back from a sign-in that this tab holds no record of (its storage was cleared, or the sign-in ended in another
   // tab): the account is signed out again, nothing was saved, and the visitor can start again.
   function lostTrack(kind,sid){
-    if(kind==='publish'){say('admin-msg','Nothing was written: this tab no longer holds what you were publishing. Publish again.','err');return;}
-    pageMsg('Nothing was saved: this tab no longer holds the registration you started.',()=>{
+    if(kind==='publish'){say('admin-msg','This tab no longer holds what you were publishing. Nothing was written. Publish again.','err');return;}
+    pageMsg('This tab no longer holds the registration you started. Nothing was saved.',()=>{
       const s=state.sessions.find(x=>x.id===sid);
       const b=s&&!closedReason(s)&&regButton(s);
       if(!b){const r=document.querySelector('button[data-reg]');if(r)r.focus();return;}
@@ -1346,7 +1346,7 @@
       el('span',{},'Each session’s registrations show who still needs an invite. '),
       el('strong',{},'Before you add any guest, turn off “See guest list” under the event’s guest permissions,'),
       el('span',{},' so that guests cannot see each other’s addresses. '),
-      el('span',{},'Registration closes one hour before each session starts. Add everyone still owed an invite in that last hour.')]
+      el('span',{},'Registration closes one hour before each session starts. In that last hour, add the registrants still owed an invite.')]
       :state.calendar==='stub'?[el('span',{},'This local test uses a stand-in in place of Google Calendar.')]:[]));
     // Coming sessions first, soonest at the top, then past ones, newest first.
     const all=[...state.sessions.filter(s=>s.end.getTime()>now()).sort((a,b)=>a.start-b.start),...state.sessions.filter(s=>s.end.getTime()<=now()).sort((a,b)=>b.start-a.start)];
