@@ -3,10 +3,17 @@
   "client_name": "MIRA seminars",
   "client_uri": "https://mira.science/seminars/",
   "policy_uri": "https://mira.science/privacy/",
-  "redirect_uris": ["https://mira.science/seminars/"],
-  "scope": "atproto repo:community.lexicon.calendar.rsvp?action=create repo:community.lexicon.calendar.event?action=create&action=update transition:generic",
-  "grant_types": ["authorization_code", "refresh_token"],
-  "response_types": ["code"],
+  "redirect_uris": [
+    "https://mira.science/seminars/"
+  ],
+  "scope": "atproto repo:community.lexicon.calendar.rsvp?action=create&action=update rpc:science.mira.seminars.register?aud=did:web:mira.science%23mira_seminars repo:community.lexicon.calendar.event?action=create&action=update transition:generic",
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
   "token_endpoint_auth_method": "none",
   "application_type": "web",
   "dpop_bound_access_tokens": true

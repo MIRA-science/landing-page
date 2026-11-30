@@ -1,8 +1,18 @@
-// The seminars page's ATProto sign-in (OAuth, as a public browser client) and record writing.
-// Bundled with esbuild from these npm packages, all MIT or 0BSD licensed: @atcute/oauth-browser-client@5.1.0, @atcute/identity-resolver@2.0.3, @atcute/oauth-crypto@1.0.1, @atcute/oauth-types@1.0.1, @atcute/client@5.1.2, @atcute/lexicons@2.1.1, @atcute/identity@2.0.2, @atcute/util-fetch@2.1.0, @atcute/multibase@1.2.5, @atcute/uint8array@1.2.1, @atcute/util-text@1.3.4, nanoid@6.0.2.
-// Do not edit by hand.
+// The seminars page's ATProto sign-in (OAuth, as a public browser client) and the calls it makes. Do not edit by hand:
+// it is built from atproto-src/entry.js by atproto-src/build.mjs. It bundles these npm packages, whose licence texts
+// are in atproto-src/LICENSES.txt:
+//   @atcute/identity@2.0.2 (0BSD)
+//   @atcute/identity-resolver@2.0.3 (0BSD)
+//   @atcute/lexicons@2.1.1 (0BSD)
+//   @atcute/multibase@1.2.5 (0BSD)
+//   @atcute/oauth-browser-client@5.1.0 (0BSD)
+//   @atcute/oauth-crypto@1.0.1 (0BSD)
+//   @atcute/uint8array@1.2.1 (0BSD)
+//   @atcute/util-fetch@2.1.0 (0BSD)
+//   nanoid@6.0.2 (MIT)
+//   valibot@1.5.0 (MIT)
 //
-// nanoid is under this licence:
+// nanoid:
 // The MIT License (MIT)
 //
 // Copyright 2017 Andrey Sitnik <andrey@sitnik.es>
@@ -23,6 +33,17 @@
 // COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 // IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 // CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+//
+// valibot:
+// MIT License
+//
+// Copyright (c) Fabian Hiller
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -2469,7 +2490,7 @@ var XrpcHandleResolver = class {
   }
 };
 
-// atproto-entry.js
+// entry.js
 var resolver = null;
 function configure({ clientId, redirectUri, plc, handles }) {
   resolver = new LocalActorResolver({
@@ -2484,17 +2505,13 @@ async function resolveActor(identifier) {
   const a = await resolver.resolve(identifier);
   return { did: a.did, handle: a.handle, pds: a.pds };
 }
-async function signInUrl(identifier, scopes, state) {
-  let last;
-  for (const scope of scopes) {
-    try {
-      return await createAuthorizationUrl({ target: { type: "account", identifier }, scope, state });
-    } catch (e) {
-      last = e;
-      if (!(e instanceof OAuthResponseError && e.error === "invalid_scope")) throw e;
-    }
+async function signInUrl(identifier, narrow, broad, state) {
+  try {
+    return { url: await createAuthorizationUrl({ target: { type: "account", identifier }, scope: narrow, state }), broad: false };
+  } catch (e) {
+    if (!(e instanceof OAuthResponseError && e.error === "invalid_scope")) throw e;
   }
-  throw last;
+  return { url: await createAuthorizationUrl({ target: { type: "account", identifier }, scope: broad, state }), broad: true };
 }
 async function finishSignIn() {
   const hash = location.hash.slice(1);
@@ -2509,12 +2526,8 @@ async function finishSignIn() {
   const { session, state } = await finalizeAuthorization(params);
   return { did: session.info.sub, pds: session.info.aud, scope: session.token.scope, agent: new OAuthUserAgent(session), state };
 }
-async function call(agent, method, input) {
-  const res = await agent.handle(`/xrpc/${method}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input)
-  });
+async function call(agent, method, init) {
+  const res = await agent.handle(`/xrpc/${method}`, init);
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     const err = new Error(data && data.message || `The account's server answered ${res.status}.`);
@@ -2524,10 +2537,17 @@ async function call(agent, method, input) {
   }
   return data;
 }
+var post = (agent, method, input) => call(agent, method, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
 async function putRecord(signedIn, collection, record2, rkey) {
   const input = { repo: signedIn.did, collection, record: record2 };
-  if (rkey) return call(signedIn.agent, "com.atproto.repo.putRecord", { ...input, rkey });
-  return call(signedIn.agent, "com.atproto.repo.createRecord", input);
+  if (rkey) return post(signedIn.agent, "com.atproto.repo.putRecord", { ...input, rkey });
+  return post(signedIn.agent, "com.atproto.repo.createRecord", input);
+}
+async function serviceAuth(signedIn, aud, lxm, seconds) {
+  const q = new URLSearchParams({ aud, lxm, exp: String(Math.floor(Date.now() / 1e3) + seconds) });
+  const data = await call(signedIn.agent, `com.atproto.server.getServiceAuth?${q}`, { method: "GET" });
+  if (!data || typeof data.token !== "string") throw new Error("The account’s server sent no token.");
+  return data.token;
 }
 async function signOut(signedIn) {
   try {
@@ -2541,6 +2561,7 @@ export {
   finishSignIn,
   putRecord,
   resolveActor,
+  serviceAuth,
   signInUrl,
   signOut
 };

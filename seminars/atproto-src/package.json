@@ -1,0 +1,11 @@
+{
+  "name": "mira-seminars-atproto",
+  "private": true,
+  "description": "Builds ../atproto.js, the seminars page's ATProto sign-in. See build.mjs.",
+  "type": "module",
+  "devDependencies": {
+    "@atcute/identity-resolver": "2.0.3",
+    "@atcute/oauth-browser-client": "5.1.0",
+    "esbuild": "0.25.12"
+  }
+}
