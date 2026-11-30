@@ -13,22 +13,22 @@
 --   admins, whom it checks first, as library-admin does) call them. The admin functions check again that the
 --   account they are given is a library admin.
 --
--- Registrations: one per email address per session, and one per ATProto account per session. The registration
--- function checks every field. A second registration of the same address or account gets the same answer as the
--- first, so the answer never tells anyone who is on a session's list. Before it counts a registration made with
--- ATProto, seminar-register checks a service-auth token signed with the account's own key (proof that the caller
--- controls the account; each token is accepted once), then reads the RSVP record from the account's repository and
--- checks that it points at the session's event record.
+-- Registrations: one per email address per session, and one per ATProto account per session, until the session
+-- starts. The registration function checks every field. A second registration of the same address gets the same
+-- answer as the first, so the answer never tells anyone who is on a session's list; the limits run before that
+-- check, so they answer the same too. Before it counts a registration made with ATProto, seminar-register checks a
+-- service-auth token signed with the account's own key (proof that the caller controls the account; each token is
+-- accepted once), then reads the RSVP record from the account's repository and checks that it points at the
+-- session's event record. Since that caller has proved the account is theirs, a repeat of the account is told so,
+-- with the address its invite goes to.
 --
--- Write limits, counted per IPv4 address or per IPv6 /64 block:
--- - 60 registration attempts an hour from one address, whatever their outcome, counted before anything is read from
---   an ATProto server;
--- - 30 saved registrations an hour from one address;
--- - 300 saved registrations an hour from all addresses together. Refused attempts and repeats never count here, so
---   failed attempts cannot block everyone.
--- The limits per address are high enough for many people behind one shared address, such as a university's. The
--- address is kept only as a salted hash, for about a day: rows older than a day are deleted on each attempt and by an
--- hourly pg_cron job, which this migration schedules (it fails if it cannot).
+-- Write limits, counted per network (an IPv4 address or an IPv6 /64 block):
+-- - 60 registration attempts an hour, whatever their outcome, counted before anything is read from an ATProto server;
+-- - 30 saved registrations an hour.
+-- There is no limit for the whole page, so nobody can close registration for everyone; admins delete junk
+-- registrations in bulk. The limits are high enough for many people behind one shared address, such as a
+-- university's. The address is kept only as a salted hash, for about a day: rows older than a day are deleted on each
+-- attempt and by an hourly pg_cron job, which this migration schedules (it fails if it cannot).
 
 -- pg_cron, for the hourly clean-up of the attempt log at the end of this file. It comes first so that, where pg_cron
 -- cannot be enabled, the migration fails before it creates anything.
@@ -332,13 +332,15 @@ end;
 $$;
 
 -- Saves one registration. p_attempt_id is the attempt seminar_note_attempt counted for this request. Returns
--- {"new": true, "id", "calendar_event_id"} for a new registration, and {"new": false} when the address, or the ATProto
--- account, is already registered for the session; seminar-register gives the visitor the same answer for both.
+-- {"new": true, "id", "calendar_event_id"} for a new registration. A repeat saves nothing: when the ATProto account is
+-- already registered for the session it returns {"new": false, "account_registered": true, "email"} with the address
+-- that registration gave (seminar-register shows it to the account's owner, partly hidden); any other repeat returns
+-- {"new": false}, and seminar-register gives that the same answer as a new registration.
 -- For p_way 'email', p_name is required and the ATProto arguments must be empty. For p_way 'atproto', seminar-register
 -- has already checked the service-auth token whose id (its jti, with its issuer) is p_token_key and which expires at
 -- p_token_expires, and read the RSVP record at p_rsvp_uri from p_did's own repository; p_handle is the handle that the
 -- DID document names and that resolves back to p_did, or null. A token is accepted once: a second use is refused,
--- even when the first saved nothing new.
+-- even when the first saved nothing new. Registration closes when the session starts.
 create function public.seminar_register(
   p_session_id uuid,
   p_email text,
@@ -361,6 +363,7 @@ declare
   v_recent integer;
   v_id uuid;
   v_event text;
+  v_existing text;
 begin
   select caller_hash into v_caller from private.seminar_attempts where id = p_attempt_id;
   if v_caller is null then
@@ -374,8 +377,8 @@ begin
   if v_session.status <> 'scheduled' then
     raise exception 'That session has been cancelled.';
   end if;
-  if v_session.ends_at <= now() then
-    raise exception 'That session is over.';
+  if v_session.starts_at <= now() then
+    raise exception 'Registration closed when the session began.';
   end if;
 
   v_email := private.seminar_email(p_email);
@@ -404,23 +407,24 @@ begin
     raise exception 'Choose how to register.';
   end if;
 
-  -- One registration per address, and per ATProto account, for each session. A repeat gets the same answer as the
-  -- first registration and saves nothing.
-  if exists (select 1 from public.seminar_registrations
-              where session_id = p_session_id and (email = v_email or (p_way = 'atproto' and did = p_did))) then
-    return jsonb_build_object('new', false);
-  end if;
-
-  -- The limits on saved registrations: 30 an hour from one address, and 300 an hour from all addresses.
+  -- The limit on saved registrations, 30 an hour from one network. It runs before the check for a repeat, so a
+  -- registered address and a new one get the same answer here too.
   perform pg_advisory_xact_lock(hashtextextended('seminar_attempts', 0));
   select count(*) into v_recent from private.seminar_attempts
    where caller_hash = v_caller and saved and created_at > now() - interval '1 hour';
   if v_recent >= 30 then
     raise exception 'Too many registrations from your network in the last hour. Try again later.';
   end if;
-  select count(*) into v_recent from private.seminar_attempts where saved and created_at > now() - interval '1 hour';
-  if v_recent >= 300 then
-    raise exception 'This page has had too many registrations in the last hour. Try again later.';
+
+  -- One registration per ATProto account, and per address, for each session. A repeat saves nothing.
+  if p_way = 'atproto' then
+    select email into v_existing from public.seminar_registrations where session_id = p_session_id and did = p_did;
+    if v_existing is not null then
+      return jsonb_build_object('new', false, 'account_registered', true, 'email', v_existing);
+    end if;
+  end if;
+  if exists (select 1 from public.seminar_registrations where session_id = p_session_id and email = v_email) then
+    return jsonb_build_object('new', false);
   end if;
 
   begin
@@ -655,6 +659,27 @@ begin
 end;
 $$;
 
+-- Deletes several registrations at once, for example junk from one network. Returns how many were deleted.
+create function public.seminar_admin_delete_registrations(p_admin uuid, p_ids uuid[])
+  returns jsonb
+  language plpgsql volatile security definer set search_path = ''
+as $$
+declare
+  v_count integer;
+begin
+  perform private.seminar_require_admin(p_admin);
+  if p_ids is null or cardinality(p_ids) = 0 then
+    raise exception 'Choose the registrations to delete.';
+  end if;
+  if cardinality(p_ids) > 2000 then
+    raise exception 'Delete at most 2,000 registrations at a time.';
+  end if;
+  delete from public.seminar_registrations where id = any (p_ids);
+  get diagnostics v_count = row_count;
+  return jsonb_build_object('deleted', v_count);
+end;
+$$;
+
 -- Deletes one registration, for example when its person asks.
 create function public.seminar_delete_registration(p_admin uuid, p_id uuid)
   returns jsonb
@@ -674,12 +699,12 @@ $$;
 revoke execute on function public.seminar_note_attempt, public.seminar_register, public.seminar_mark_invited,
   public.seminar_save_session, public.seminar_set_calendar, public.seminar_delete_session, public.seminar_set_atproto,
   public.seminar_save_speaker, public.seminar_delete_speaker, public.seminar_delete_registration,
-  public.seminar_admin_mark_invited
+  public.seminar_admin_mark_invited, public.seminar_admin_delete_registrations
   from public, anon, authenticated;
 grant execute on function public.seminar_note_attempt, public.seminar_register, public.seminar_mark_invited,
   public.seminar_save_session, public.seminar_set_calendar, public.seminar_delete_session, public.seminar_set_atproto,
   public.seminar_save_speaker, public.seminar_delete_speaker, public.seminar_delete_registration,
-  public.seminar_admin_mark_invited
+  public.seminar_admin_mark_invited, public.seminar_admin_delete_registrations
   to service_role;
 
 -- The hourly clean-up -----------------------------------------------------------------------------------------------
