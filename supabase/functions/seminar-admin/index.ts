@@ -1,26 +1,22 @@
 // Seminar admin actions, for library admins (the same check as library-admin): add or edit a session, its speakers, and
-// its recording link; add, edit, or delete a speaker; delete a session nobody registered for; delete a
-// registration; mark registrations as invited after adding them to the calendar invite by hand; and record the ATProto
-// event record that an admin published from the page as MIRA's account.
-// Admins read registrations straight from their table, which only they may read. No answer holds a Meet link.
+// its recording and Meet links; add, edit, or delete a speaker; delete a session nobody registered for; delete
+// registrations; and record the ATProto event record that an admin published from the page as MIRA's account.
+// Admins read registrations and Meet links straight from their tables, which only they may read.
 //
-// POST { action: "check" }             answers { admin, calendar, publisher }
-// POST { action: "save-session", id?, starts_at, ends_at, title, abstract, status, recording_url, speaker_ids }
+// POST { action: "check" }             answers { admin, publisher }
+// POST { action: "save-session", id?, starts_at, ends_at, title, abstract, status, recording_url, meet_link, speaker_ids }
 // POST { action: "delete-session", id }
 // POST { action: "save-speaker", id?, name, affiliation, link }
 // POST { action: "delete-speaker", id }
 // POST { action: "delete-registration", id }
 // POST { action: "delete-registrations", ids }
-// POST { action: "mark-invited", ids }
 // POST { action: "set-atproto", id, uri }
 //
-// When the calendar step is on, saving a scheduled session creates its calendar event and Meet link, or updates the
-// event's time and title. SEMINAR_ATPROTO_DID is MIRA's ATProto account, the only one whose event records are accepted;
+// SEMINAR_ATPROTO_DID is MIRA's ATProto account, the only one whose event records are accepted;
 // while it is not set, set-atproto refuses.
 import { admin, preflight, reply } from '../_shared/library.ts';
 import {
-  AtprotoError, EVENT, GENERIC, UUID, calendarMode, createCalendarEvent, getRecord, parseAtUri, publisherDid, refusal,
-  resolveDid, str, updateCalendarEvent,
+  AtprotoError, EVENT, GENERIC, UUID, getRecord, parseAtUri, publisherDid, refusal, resolveDid, str,
 } from '../_shared/seminars.ts';
 
 const idOrNull = (v: unknown) => (UUID.test(str(v)) ? str(v) : null);
@@ -49,7 +45,7 @@ Deno.serve(async (req) => {
     switch (body?.action) {
       case 'check':
         // publisher is MIRA's ATProto account (public anyway), so the page can refuse another account before writing.
-        return reply(req, 200, { admin: true, calendar: calendarMode(), publisher: publisherDid() });
+        return reply(req, 200, { admin: true, publisher: publisherDid() });
 
       case 'save-session': {
         const starts = isoOrNull(body.starts_at);
@@ -69,27 +65,9 @@ Deno.serve(async (req) => {
           p_status: str(body.status) || 'scheduled',
           p_recording_url: textOrNull(body.recording_url),
           p_speaker_ids: speakers,
+          p_meet_link: textOrNull(body.meet_link),
         });
-        if (error) return refusal(req, error);
-
-        let calendar_error: string | null = null;
-        if (calendarMode() !== 'off' && str(body.status || 'scheduled') === 'scheduled') {
-          try {
-            const session = { id: data.id, title: str(body.title).trim(), starts_at: starts, ends_at: ends };
-            const { data: priv } = await admin.from('seminar_private').select('calendar_event_id').eq('session_id', data.id).maybeSingle();
-            if (priv?.calendar_event_id) {
-              await updateCalendarEvent(priv.calendar_event_id, session);
-            } else {
-              const made = await createCalendarEvent(session);
-              const set = await admin.rpc('seminar_set_calendar', { p_id: data.id, p_event_id: made.eventId, p_meet_link: made.meetLink });
-              if (set.error) throw set.error;
-            }
-          } catch (e) {
-            console.error('calendar step failed', data.id, e instanceof Error ? e.message : e);
-            calendar_error = 'The session is saved. Its calendar event could not be created or updated.';
-          }
-        }
-        return reply(req, 200, { id: data.id, calendar_error });
+        return error ? refusal(req, error) : reply(req, 200, { id: data.id });
       }
 
       case 'delete-session': {
@@ -125,16 +103,6 @@ Deno.serve(async (req) => {
           return reply(req, 400, { error: 'Choose the registrations to delete.' });
         }
         const { data, error } = await admin.rpc('seminar_admin_delete_registrations', { p_admin, p_ids: ids });
-        return error ? refusal(req, error) : reply(req, 200, data);
-      }
-
-      case 'mark-invited': {
-        const ids = Array.isArray(body.ids) ? body.ids : [];
-        if (ids.length > 2000) return reply(req, 400, { error: 'Mark at most 2,000 registrations at a time.' });
-        if (!ids.length || !ids.every((x: unknown) => UUID.test(str(x)))) {
-          return reply(req, 400, { error: 'Choose the registrations to mark.' });
-        }
-        const { data, error } = await admin.rpc('seminar_admin_mark_invited', { p_admin, p_ids: ids });
         return error ? refusal(req, error) : reply(req, 200, data);
       }
 

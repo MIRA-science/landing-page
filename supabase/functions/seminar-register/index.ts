@@ -3,9 +3,7 @@
 // --no-verify-jwt); the database functions it calls are open to the service role only.
 //
 // POST { session_id, email, way: "email", name, trap }
-// POST { session_id, email, way: "atproto", did, handle, rsvp_uri, proof, trap }
-// POST { action: "closing" } answers { closes_minutes_before }: how long before a session starts registration closes
-// (closeMinutes, which follows the calendar mode). It counts and saves nothing.
+// POST { session_id, way: "atproto", did, handle, rsvp_uri, proof, trap }   (no email address)
 //
 // 1. Counts the attempt against the write limit (seminar_note_attempt), before anything else.
 // 2. For ATProto: checks proof that the caller controls the account. "proof" is a service-auth token the visitor's own
@@ -17,13 +15,11 @@
 // 3. Saves the registration (seminar_register), which checks every field. A repeat of an address or of an ATProto
 //    account saves nothing and gets the same answer as a new registration, so the answer never shows who is on the
 //    list; it counts toward the network's limit like a new one.
-// 4. For a new registration, when the calendar step is on, adds the email address as a guest on the session's
-//    calendar event.
-// The answer never holds the Meet link.
+// 4. Answers { ok: true, meet_link } with the session's Meet link, for a new registration and a repeat alike.
 import { admin, preflight, reply } from '../_shared/library.ts';
 import {
-  AtprotoError, DID_RE, GENERIC, GOING, RSVP, UUID, addCalendarGuest, calendarMode, callerAddress, closeMinutes,
-  confirmedHandle, getRecord, parseAtUri, refusal, resolveDid, str, verifyServiceToken,
+  AtprotoError, DID_RE, GENERIC, GOING, RSVP, UUID, callerAddress, confirmedHandle, getRecord, parseAtUri, refusal,
+  resolveDid, str, verifyServiceToken,
 } from '../_shared/seminars.ts';
 
 Deno.serve(async (req) => {
@@ -33,7 +29,6 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(req, 400, { error: GENERIC });
-    if (body.action === 'closing') return reply(req, 200, { closes_minutes_before: closeMinutes() });
 
     // The spam trap: a field people never see, so only a program fills it in.
     if (str(body.trap)) return reply(req, 400, { error: 'This could not be saved.' });
@@ -44,14 +39,10 @@ Deno.serve(async (req) => {
     const sessionId = str(body.session_id);
     if (!UUID.test(sessionId)) return reply(req, 400, { error: 'That session is not on the page any more. Reload the page.' });
     const way = str(body.way);
-    const email = str(body.email);
 
     let args: Record<string, string | number | null>;
     if (way === 'email') {
-      args = {
-        p_session_id: sessionId, p_email: email, p_way: 'email', p_attempt_id: attempt.data, p_name: str(body.name),
-        p_close_minutes: closeMinutes(),
-      };
+      args = { p_session_id: sessionId, p_email: str(body.email), p_way: 'email', p_attempt_id: attempt.data, p_name: str(body.name) };
     } else if (way === 'atproto') {
       const did = str(body.did);
       const rsvpUri = str(body.rsvp_uri);
@@ -82,8 +73,8 @@ Deno.serve(async (req) => {
       if ((v.status ?? GOING) !== GOING) return reply(req, 400, { error: 'The RSVP does not say you are going.' });
 
       args = {
-        p_session_id: sessionId, p_email: email, p_way: 'atproto', p_attempt_id: attempt.data, p_did: did, p_handle: handle,
-        p_rsvp_uri: rsvpUri, p_token_key: token.key, p_token_expires: token.expires, p_close_minutes: closeMinutes(),
+        p_session_id: sessionId, p_email: null, p_way: 'atproto', p_attempt_id: attempt.data, p_did: did, p_handle: handle,
+        p_rsvp_uri: rsvpUri, p_token_key: token.key, p_token_expires: token.expires,
       };
     } else {
       return reply(req, 400, { error: 'Choose how to register.' });
@@ -92,20 +83,8 @@ Deno.serve(async (req) => {
     const { data, error } = await admin.rpc('seminar_register', args);
     if (error) return refusal(req, error);
 
-    if (data?.new && calendarMode() !== 'off' && data.calendar_event_id) {
-      try {
-        await addCalendarGuest(data.calendar_event_id, email.trim().toLowerCase());
-        const marked = await admin.rpc('seminar_mark_invited', { p_id: data.id });
-        if (marked.error) throw marked.error;
-      } catch (e) {
-        // The registration stands; an admin can add the guest by hand.
-        console.error('calendar step failed', data.id, e instanceof Error ? e.message : e);
-      }
-    }
-    // The same answer for a new registration and a repeat. (With the calendar step on, a new registration waits for
-    // Google first and a repeat does not; build package 3 must give both the same timing, or answer before it calls
-    // Google.)
-    return reply(req, 200, { ok: true });
+    // The same answer for a new registration and a repeat: the session's Meet link.
+    return reply(req, 200, { ok: true, meet_link: str(data?.meet_link) });
   } catch (err) {
     console.error(err);
     return reply(req, 500, { error: GENERIC });

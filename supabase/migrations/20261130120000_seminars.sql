@@ -1,13 +1,12 @@
 -- The seminars page (mira.science/seminars/): MIRA's monthly online seminar. Each session has a time, a title, an
--- abstract, its speakers, and later its recording. Anyone can register for a session, by email or by an RSVP from
--- their own ATProto account; either way they give an email address, which is how the calendar invite with the
--- Google Meet link reaches them. The page never shows the Meet link.
+-- abstract, its speakers, its Google Meet link, and later its recording. Anyone can register for a session, by name
+-- and email address or by an RSVP from their own ATProto account; registering answers with the session's Meet link.
 --
 -- Who reads what:
 -- - Everyone, signed in or not, reads the three public tables: seminar_sessions, seminar_speakers, and
---   seminar_session_speakers. Nothing in them is private: the Meet link and the calendar event's id are not there.
--- - Only library admins (private.is_library_admin()) read seminar_private (each session's calendar event id and
---   Meet link) and seminar_registrations (names, email addresses, and ATProto accounts).
+--   seminar_session_speakers. Nothing in them is private: the Meet link is not there, only whether one is set.
+-- - Only library admins (private.is_library_admin()) read seminar_private (each session's Meet link) and
+--   seminar_registrations (names, email addresses, and ATProto accounts).
 -- - Nobody writes to any of these tables through the API. Every write goes through the functions below, which only
 --   the service role may call: the Edge Functions seminar-register (for visitors) and seminar-admin (for library
 --   admins, whom it checks first, as library-admin does) call them. The admin functions check again that the
@@ -54,6 +53,9 @@ create table public.seminar_sessions (
                           and atproto_uri ~ '^at://did:(plc|web):[A-Za-z0-9._:%-]{1,200}/community\.lexicon\.calendar\.event/[A-Za-z0-9._~:-]+$'),
   atproto_cid text check (atproto_cid ~ '^[A-Za-z0-9]{1,200}$'),
   atproto_published_at timestamptz,
+  -- Whether the admins have set the session's Meet link (the link itself is in seminar_private). Registration is open
+  -- only when it is set.
+  has_meet_link boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   check (ends_at > starts_at and ends_at <= starts_at + interval '12 hours'),
@@ -84,25 +86,25 @@ create table public.seminar_session_speakers (
 
 create index seminar_session_speakers_speaker_idx on public.seminar_session_speakers (speaker_id);
 
--- Admins only: the calendar event and Meet link, and the registrations ----------------------------------------------
+-- Admins only: the Meet link, and the registrations -----------------------------------------------------------------
 
+-- A session's Google Meet link. Registering answers with it; no table that visitors read holds it, and neither does the
+-- session's ATProto event record.
 create table public.seminar_private (
   session_id uuid primary key references public.seminar_sessions (id) on delete cascade,
-  calendar_event_id text check (btrim(calendar_event_id) <> '' and char_length(calendar_event_id) <= 1024),
-  meet_link text check (char_length(meet_link) <= 500
-                        and meet_link ~ '^https://[^[:space:]\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+$'),
+  meet_link text not null check (char_length(meet_link) <= 500 and meet_link ~ '^https://meet\.google\.com/[A-Za-z0-9._~?=&/-]+$'),
   updated_at timestamptz not null default now()
 );
 
 -- A registration. way is 'email' (a name and an email address) or 'atproto' (an email address and the visitor's
 -- ATProto account: its DID; its handle, only when the DID document names that handle and the handle resolves back to
--- the same DID; and the address of the RSVP record). invited_at is when the address was added as a guest on the session's calendar event; it stays empty while
--- the calendar step is off. A session with registrations cannot be deleted; it can be cancelled.
+-- the same DID; and the address of the RSVP record, with no email address). A session with registrations cannot be
+-- deleted; it can be cancelled.
 create table public.seminar_registrations (
   id uuid primary key default gen_random_uuid(),
   session_id uuid not null references public.seminar_sessions (id) on delete restrict,
   name text check (btrim(name) <> '' and char_length(name) <= 120),
-  email text not null check (char_length(email) <= 254 and email = lower(email)
+  email text check (char_length(email) <= 254 and email = lower(email)
                              and email ~ ('^[^@[:space:]\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+'
                                           '@[^@[:space:]\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+'
                                           '\.[^@[:space:]\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+$')),
@@ -111,10 +113,9 @@ create table public.seminar_registrations (
   handle text check (char_length(handle) <= 253 and handle ~ '^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$'),
   rsvp_uri text check (char_length(rsvp_uri) <= 1000
                        and rsvp_uri ~ '^at://did:(plc|web):[A-Za-z0-9._:%-]{1,200}/community\.lexicon\.calendar\.rsvp/[A-Za-z0-9._~:-]+$'),
-  invited_at timestamptz,
   created_at timestamptz not null default now(),
-  check ((way = 'email' and name is not null and did is null and handle is null and rsvp_uri is null)
-      or (way = 'atproto' and did is not null and rsvp_uri is not null and left(rsvp_uri, 5 + char_length(did) + 1) = 'at://' || did || '/'))
+  check ((way = 'email' and name is not null and email is not null and did is null and handle is null and rsvp_uri is null)
+      or (way = 'atproto' and email is null and did is not null and rsvp_uri is not null and left(rsvp_uri, 5 + char_length(did) + 1) = 'at://' || did || '/'))
 );
 
 create unique index seminar_registrations_email_idx on public.seminar_registrations (session_id, email);
@@ -180,7 +181,7 @@ create policy "Everyone can read seminar speakers"
 create policy "Everyone can read who spoke at each seminar"
   on public.seminar_session_speakers for select to anon, authenticated using (true);
 
-create policy "Library admins can read seminar calendar events and Meet links"
+create policy "Library admins can read seminar Meet links"
   on public.seminar_private for select to authenticated using ((select private.is_library_admin()));
 
 create policy "Library admins can read seminar registrations"
@@ -334,16 +335,16 @@ end;
 $$;
 
 -- Saves one registration. p_attempt_id is the attempt seminar_note_attempt counted for this request. Returns
--- {"new": true, "id", "calendar_event_id"} for a new registration, and {"new": false} for a repeat of the address or
--- of the ATProto account, which saves nothing; seminar-register gives both the same answer. Either way the attempt
--- counts toward the network's 30 accepted registrations an hour.
--- For p_way 'email', p_name is required and the ATProto arguments must be empty. For p_way 'atproto', seminar-register
+-- {"new": true, "id", "meet_link"} for a new registration, and {"new": false, "meet_link"} for a repeat of the address
+-- or of the ATProto account, which saves nothing; seminar-register gives both the same answer, the Meet link. Either
+-- way the attempt counts toward the network's 30 accepted registrations an hour.
+-- For p_way 'email', p_name and p_email are required and the ATProto arguments must be empty. For p_way 'atproto',
+-- p_email must be empty (the ATProto path asks for no email address), and seminar-register
 -- has already checked the service-auth token whose id (its jti, with its issuer) is p_token_key and which expires at
 -- p_token_expires, and read the RSVP record at p_rsvp_uri from p_did's own repository; p_handle is the handle that the
 -- DID document names and that resolves back to p_did, or null. A token is accepted once: a second use is refused,
--- even when the first saved nothing new. Registration closes p_close_minutes before the session starts:
--- seminar-register passes 60 while the calendar step is off, since admins then add the registrants to the invite by hand
--- in that last hour, and 0 once the step adds each registrant as they register. Left out, it is 60.
+-- even when the first saved nothing new. Registration opens when the session has a Meet link and closes five minutes
+-- after the session starts.
 create function public.seminar_register(
   p_session_id uuid,
   p_email text,
@@ -354,8 +355,7 @@ create function public.seminar_register(
   p_handle text default null,
   p_rsvp_uri text default null,
   p_token_key text default null,
-  p_token_expires timestamptz default null,
-  p_close_minutes integer default 60
+  p_token_expires timestamptz default null
 ) returns jsonb
   language plpgsql volatile security definer set search_path = ''
 as $$
@@ -366,7 +366,7 @@ declare
   v_caller text;
   v_recent integer;
   v_id uuid;
-  v_event text;
+  v_link text;
 begin
   select caller_hash into v_caller from private.seminar_attempts where id = p_attempt_id;
   if v_caller is null then
@@ -380,24 +380,25 @@ begin
   if v_session.status <> 'scheduled' then
     raise exception 'That session has been cancelled.';
   end if;
-  if v_session.starts_at <= now() then
-    raise exception 'Registration closed when the session began.';
+  if now() > v_session.starts_at + interval '5 minutes' then
+    raise exception 'Registration closed five minutes after the session began.';
   end if;
-  if p_close_minutes is null or p_close_minutes not in (0, 60) then
-    raise exception 'The registration could not be saved. Try again.';
-  end if;
-  if v_session.starts_at - make_interval(mins => p_close_minutes) <= now() then
-    raise exception 'Registration closes one hour before the session starts.';
+  select meet_link into v_link from public.seminar_private where session_id = p_session_id;
+  if v_link is null then
+    raise exception 'Registration opens soon.';
   end if;
 
-  v_email := private.seminar_email(p_email);
   if p_way = 'email' then
+    v_email := private.seminar_email(p_email);
     v_name := private.seminar_text(p_name, 'Name', 120, true);
     if num_nonnulls(p_did, p_handle, p_rsvp_uri, p_token_key) > 0 then
       raise exception 'An email registration carries no ATProto account.';
     end if;
   elsif p_way = 'atproto' then
     v_name := private.seminar_text(p_name, 'Name', 120, false);
+    if nullif(btrim(p_email), '') is not null then
+      raise exception 'An ATProto registration carries no email address.';
+    end if;
     if v_session.atproto_uri is null then
       raise exception 'This session is not on ATProto yet. Register with email instead.';
     end if;
@@ -430,8 +431,8 @@ begin
   -- One registration per ATProto account, and per address, for each session. A repeat saves nothing and gets the same
   -- answer as a new registration.
   if exists (select 1 from public.seminar_registrations
-              where session_id = p_session_id and (email = v_email or (p_way = 'atproto' and did = p_did))) then
-    return jsonb_build_object('new', false);
+              where session_id = p_session_id and ((p_way = 'email' and email = v_email) or (p_way = 'atproto' and did = p_did))) then
+    return jsonb_build_object('new', false, 'meet_link', v_link);
   end if;
 
   begin
@@ -444,29 +445,21 @@ begin
   exception
     when unique_violation then
       -- Two attempts at the same moment: the other one saved it.
-      return jsonb_build_object('new', false);
+      return jsonb_build_object('new', false, 'meet_link', v_link);
     when check_violation then
       raise exception 'The registration could not be saved. Check the form and try again.';
   end;
 
-  select calendar_event_id into v_event from public.seminar_private where session_id = p_session_id;
-  return jsonb_build_object('new', true, 'id', v_id, 'calendar_event_id', v_event);
+  return jsonb_build_object('new', true, 'id', v_id, 'meet_link', v_link);
 end;
-$$;
-
--- Marks a registration as added to the session's calendar event.
-create function public.seminar_mark_invited(p_id uuid)
-  returns void
-  language sql volatile security definer set search_path = ''
-as $$
-  update public.seminar_registrations set invited_at = now() where id = p_id;
 $$;
 
 -- Admins ------------------------------------------------------------------------------------------------------------
 -- p_admin is the signed-in account seminar-admin has checked; each function checks it again.
 
--- Adds a session (p_id null) or replaces one's details. p_speaker_ids is the speakers in the order shown. The Meet
--- link is not set here: only the calendar step sets it (seminar_set_calendar), and no page shows it.
+-- Adds a session (p_id null) or replaces one's details. p_speaker_ids is the speakers in the order shown. p_meet_link
+-- is the session's Google Meet link (https://meet.google.com/...), kept in seminar_private; empty, it is removed, and the
+-- session takes no registrations until one is set.
 create function public.seminar_save_session(
   p_admin uuid,
   p_id uuid,
@@ -476,7 +469,8 @@ create function public.seminar_save_session(
   p_abstract text default null,
   p_status text default 'scheduled',
   p_recording_url text default null,
-  p_speaker_ids uuid[] default '{}'
+  p_speaker_ids uuid[] default '{}',
+  p_meet_link text default null
 ) returns jsonb
   language plpgsql volatile security definer set search_path = ''
 as $$
@@ -484,6 +478,7 @@ declare
   v_title text;
   v_abstract text;
   v_recording text;
+  v_meet text;
   v_speakers uuid[] := coalesce(p_speaker_ids, '{}');
   v_id uuid;
 begin
@@ -491,6 +486,10 @@ begin
   v_title := private.seminar_text(p_title, 'Title', 200, true);
   v_abstract := private.seminar_text(p_abstract, 'Abstract', 3000, false);
   v_recording := private.seminar_link(p_recording_url, 'Recording', false);
+  v_meet := private.seminar_link(p_meet_link, 'Meet link', false);
+  if v_meet is not null and v_meet !~ '^https://meet\.google\.com/[A-Za-z0-9._~?=&/-]+$' then
+    raise exception '“Meet link” must be a Google Meet address, starting with https://meet.google.com/.';
+  end if;
   if p_starts_at is null or p_ends_at is null then
     raise exception 'Give the date, the start time, and the end time.';
   end if;
@@ -514,13 +513,13 @@ begin
   end if;
 
   if p_id is null then
-    insert into public.seminar_sessions (starts_at, ends_at, title, abstract, status, recording_url)
-    values (p_starts_at, p_ends_at, v_title, v_abstract, p_status, v_recording)
+    insert into public.seminar_sessions (starts_at, ends_at, title, abstract, status, recording_url, has_meet_link)
+    values (p_starts_at, p_ends_at, v_title, v_abstract, p_status, v_recording, v_meet is not null)
     returning id into v_id;
   else
     update public.seminar_sessions
        set starts_at = p_starts_at, ends_at = p_ends_at, title = v_title, abstract = v_abstract,
-           status = p_status, recording_url = v_recording, updated_at = now()
+           status = p_status, recording_url = v_recording, has_meet_link = v_meet is not null, updated_at = now()
      where id = p_id
     returning id into v_id;
     if v_id is null then
@@ -532,22 +531,14 @@ begin
   insert into public.seminar_session_speakers (session_id, speaker_id, sort_order)
   select v_id, s.speaker_id, s.n from unnest(v_speakers) with ordinality as s(speaker_id, n);
 
-  return jsonb_build_object('id', v_id);
-end;
-$$;
+  if v_meet is null then
+    delete from public.seminar_private where session_id = v_id;
+  else
+    insert into public.seminar_private (session_id, meet_link) values (v_id, v_meet)
+    on conflict (session_id) do update set meet_link = excluded.meet_link, updated_at = now();
+  end if;
 
--- The calendar event and Meet link the calendar step made for a session.
-create function public.seminar_set_calendar(p_id uuid, p_event_id text, p_meet_link text)
-  returns void
-  language plpgsql volatile security definer set search_path = ''
-as $$
-begin
-  insert into public.seminar_private (session_id, calendar_event_id, meet_link)
-  values (p_id, private.seminar_text(p_event_id, 'Calendar event', 1024, true), private.seminar_link(p_meet_link, 'Meet link', false))
-  on conflict (session_id) do update
-    set calendar_event_id = excluded.calendar_event_id,
-        meet_link = coalesce(excluded.meet_link, public.seminar_private.meet_link),
-        updated_at = now();
+  return jsonb_build_object('id', v_id);
 end;
 $$;
 
@@ -643,28 +634,6 @@ begin
 end;
 $$;
 
--- Marks registrations as invited, after an admin added them to the session's calendar invite by hand. p_ids are the
--- registrations the admin was shown, so one that arrived since is not marked. Returns how many were marked.
-create function public.seminar_admin_mark_invited(p_admin uuid, p_ids uuid[])
-  returns jsonb
-  language plpgsql volatile security definer set search_path = ''
-as $$
-declare
-  v_count integer;
-begin
-  perform private.seminar_require_admin(p_admin);
-  if p_ids is null or cardinality(p_ids) = 0 then
-    raise exception 'Choose the registrations to mark.';
-  end if;
-  if cardinality(p_ids) > 2000 then
-    raise exception 'Mark at most 2,000 registrations at a time.';
-  end if;
-  update public.seminar_registrations set invited_at = now() where id = any (p_ids) and invited_at is null;
-  get diagnostics v_count = row_count;
-  return jsonb_build_object('marked', v_count);
-end;
-$$;
-
 -- Deletes several registrations at once, for example junk from one network. Returns how many were deleted.
 create function public.seminar_admin_delete_registrations(p_admin uuid, p_ids uuid[])
   returns jsonb
@@ -702,15 +671,15 @@ end;
 $$;
 
 -- Only the service role, that is the two Edge Functions, may call these.
-revoke execute on function public.seminar_note_attempt, public.seminar_register, public.seminar_mark_invited,
-  public.seminar_save_session, public.seminar_set_calendar, public.seminar_delete_session, public.seminar_set_atproto,
+revoke execute on function public.seminar_note_attempt, public.seminar_register,
+  public.seminar_save_session, public.seminar_delete_session, public.seminar_set_atproto,
   public.seminar_save_speaker, public.seminar_delete_speaker, public.seminar_delete_registration,
-  public.seminar_admin_mark_invited, public.seminar_admin_delete_registrations
+  public.seminar_admin_delete_registrations
   from public, anon, authenticated;
-grant execute on function public.seminar_note_attempt, public.seminar_register, public.seminar_mark_invited,
-  public.seminar_save_session, public.seminar_set_calendar, public.seminar_delete_session, public.seminar_set_atproto,
+grant execute on function public.seminar_note_attempt, public.seminar_register,
+  public.seminar_save_session, public.seminar_delete_session, public.seminar_set_atproto,
   public.seminar_save_speaker, public.seminar_delete_speaker, public.seminar_delete_registration,
-  public.seminar_admin_mark_invited, public.seminar_admin_delete_registrations
+  public.seminar_admin_delete_registrations
   to service_role;
 
 -- The hourly clean-up -----------------------------------------------------------------------------------------------

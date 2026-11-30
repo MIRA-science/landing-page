@@ -1,6 +1,5 @@
 // Shared pieces of the two seminar functions: the caller's address for the write limit, refusals from the database,
-// reading ATProto identities and records, checking proof that a caller controls an ATProto account, and the calendar
-// step.
+// reading ATProto identities and records, and checking proof that a caller controls an ATProto account.
 import type { PostgrestError } from 'npm:@supabase/supabase-js@2.117.2';
 import { formatDidVerificationMethod, verifySignature } from 'npm:@atproto/crypto@0.5.8';
 import { reply } from './library.ts';
@@ -340,99 +339,4 @@ export async function getRecord(pds: string, did: string, collection: string, rk
     throw new AtprotoError(UNREACHABLE);
   }
   return r;
-}
-
-// The calendar step ---------------------------------------------------------------------------------------------------
-// Build package 3 connects Google Calendar: each session gets one event on the host account with its Meet link, and each
-// registration adds the person's email as a guest. Until then SEMINAR_CALENDAR is unset or "off" and nothing here runs;
-// admins add registrants to the invite by hand. "stub" is for local checks only: it calls no one, records what it would
-// have sent in stubCalls, and makes up an event id and a Meet link on example.test.
-//
-// Guests must never see each other: every body sent to Google sets guestsCanSeeOtherGuests to false, so one
-// registrant's address is never shown to another.
-
-export type CalendarMode = 'off' | 'stub' | 'google';
-
-export function calendarMode(): CalendarMode {
-  const v = (Deno.env.get('SEMINAR_CALENDAR') ?? 'off').trim().toLowerCase();
-  return v === 'stub' || v === 'google' ? v : 'off';
-}
-
-// When registration closes, in minutes before a session starts; it follows the calendar mode. While the calendar step is
-// off, admins add the registrants to each session's invite by hand, so registration closes an hour before the start
-// and they add the last ones in that hour. Once the step is on, each registrant is added as they register, and
-// registration stays open until the start. seminar-register tells the page this number and passes it to
-// seminar_register, which enforces it.
-export function closeMinutes(): 0 | 60 {
-  return calendarMode() === 'off' ? 60 : 0;
-}
-
-export interface CalendarSession {
-  id: string;
-  title: string;
-  starts_at: string;
-  ends_at: string;
-}
-
-const GUEST_RULES = { guestsCanSeeOtherGuests: false, guestsCanInviteOthers: false, guestsCanModify: false } as const;
-
-// The Google Calendar event for a session (the events.insert body, with a Meet link requested).
-export function calendarEventBody(s: CalendarSession) {
-  return {
-    summary: `MIRA seminar: ${s.title}`,
-    start: { dateTime: s.starts_at, timeZone: 'America/New_York' },
-    end: { dateTime: s.ends_at, timeZone: 'America/New_York' },
-    ...GUEST_RULES,
-    conferenceData: { createRequest: { requestId: s.id, conferenceSolutionKey: { type: 'hangoutsMeet' } } },
-  };
-}
-
-// The change to an event when its time or title changes (the events.patch body).
-export function calendarUpdateBody(s: CalendarSession) {
-  return {
-    summary: `MIRA seminar: ${s.title}`,
-    start: { dateTime: s.starts_at, timeZone: 'America/New_York' },
-    end: { dateTime: s.ends_at, timeZone: 'America/New_York' },
-    ...GUEST_RULES,
-  };
-}
-
-// The change that adds one guest (the events.patch body; Google replaces the whole guest list, so it carries the
-// guests already there).
-export function calendarGuestBody(existing: { email: string }[], email: string) {
-  const attendees = existing.some((a) => a.email.toLowerCase() === email) ? existing : [...existing, { email }];
-  return { attendees, ...GUEST_RULES };
-}
-
-export const stubCalls: { kind: string; eventId?: string; body: unknown }[] = [];
-
-export async function createCalendarEvent(s: CalendarSession): Promise<{ eventId: string; meetLink: string }> {
-  const body = calendarEventBody(s);
-  if (calendarMode() === 'stub') {
-    const code = crypto.randomUUID().slice(0, 8);
-    stubCalls.push({ kind: 'create', body });
-    console.log('calendar stub: create', JSON.stringify({ session: s.id, guestsCanSeeOtherGuests: body.guestsCanSeeOtherGuests }));
-    return { eventId: `stub-${code}`, meetLink: `https://meet.example.test/${code}` };
-  }
-  throw new Error('The Google Calendar step is not built yet.');
-}
-
-export async function updateCalendarEvent(eventId: string, s: CalendarSession): Promise<void> {
-  const body = calendarUpdateBody(s);
-  if (calendarMode() === 'stub') {
-    stubCalls.push({ kind: 'update', eventId, body });
-    console.log('calendar stub: update', JSON.stringify({ eventId, guestsCanSeeOtherGuests: body.guestsCanSeeOtherGuests }));
-    return;
-  }
-  throw new Error('The Google Calendar step is not built yet.');
-}
-
-export async function addCalendarGuest(eventId: string, email: string): Promise<void> {
-  const body = calendarGuestBody([], email);
-  if (calendarMode() === 'stub') {
-    stubCalls.push({ kind: 'guest', eventId, body: { ...body, attendees: body.attendees.length } });
-    console.log('calendar stub: add guest', JSON.stringify({ eventId, guestsCanSeeOtherGuests: body.guestsCanSeeOtherGuests }));
-    return;
-  }
-  throw new Error('The Google Calendar step is not built yet.');
 }
