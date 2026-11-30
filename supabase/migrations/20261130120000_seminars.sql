@@ -31,10 +31,18 @@
 -- migration schedules (it fails if it cannot).
 
 -- pg_cron, for the hourly clean-up of the attempt log at the end of this file. It comes first so that, where pg_cron
--- cannot be enabled, the migration fails before it creates anything.
-create extension if not exists pg_cron with schema pg_catalog;
-grant usage on schema cron to postgres;
-grant all privileges on all tables in schema cron to postgres;
+-- cannot be enabled, the migration fails before it creates anything. It runs only when pg_cron is missing: on
+-- Supabase, every CREATE EXTENSION fires the platform's pg_cron access trigger, whose revoke on cron.job fails once
+-- other privileges depend on it, even when the extension already exists.
+do $$
+begin
+  if not exists (select 1 from pg_extension where extname = 'pg_cron') then
+    create extension pg_cron with schema pg_catalog;
+    grant usage on schema cron to postgres;
+    grant all privileges on all tables in schema cron to postgres;
+  end if;
+end
+$$;
 
 -- Public: sessions and speakers ------------------------------------------------------------------------------------
 
