@@ -180,6 +180,11 @@
   .notice{display:flex;gap:8px;align-items:flex-start;margin:4px 0 16px;font-size:14px;line-height:1.5;color:var(--ink-2)}
   .notice svg{flex:none;width:16px;height:16px;margin-top:2px;color:var(--muted)}
   .way .btn{width:100%}
+  .way-more{margin:-10px 0 18px;font-size:14px;line-height:1.5;color:var(--muted)}
+  .broad{margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--tint-1);font-size:14px;line-height:1.5;color:var(--ink)}
+  .reg-state{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+  .reg-state p{font-size:15.5px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+  .row .reg-state p{font-size:14.5px}
   .way .msg{margin-top:10px}
   .fine-print{margin-top:10px;font-size:13px;line-height:1.5;color:var(--muted)}
   .fine-print a,.reg-foot a{text-decoration:underline;text-underline-offset:2px}
@@ -235,6 +240,8 @@
   .arow-title{font-size:16px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
   .arow-sub{margin-top:2px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
   .arow-acts{display:flex;flex-wrap:wrap;gap:4px 16px}
+  .owed{color:var(--danger)}
+  .regs-acts{display:flex;flex-wrap:wrap;gap:8px}
   .arow .msg{margin-top:8px}
   .regs{margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--tint-1)}
   .regs-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px;font-size:14px;color:var(--ink-2)}
@@ -387,9 +394,9 @@
 <header class="page-head">
   <div class="wrap">
     <h1>Seminars</h1>
-    <p class="lede">A monthly online seminar for the MIRA community. Anyone can register.</p>
+    <p class="lede">A monthly online seminar for the MIRA community, open to anyone who registers.</p>
     <p class="admin-bar" id="admin-bar" hidden><span>You are signed in as a library admin.</span><a href="#admin">Manage seminars</a></p>
-    <p class="admin-bar" id="admin-hint" hidden><span>To manage seminars, first sign in on the <a href="/library/">library page</a>, then return to this page.</span></p>
+    <p class="admin-bar" id="admin-hint" hidden><span>Library admins can manage seminars on this page after signing in on the <a href="/library/">library page</a>.</span></p>
   </div>
 </header>
 
@@ -459,20 +466,22 @@
         <div class="hp" aria-hidden="true" inert><input type="text" name="trap" tabindex="-1" autocomplete="off" /></div>
         <label class="field"><span>Name</span><input type="text" name="name" autocomplete="name" maxlength="120" /></label>
         <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" maxlength="254" /><span class="hint">We send the calendar invite with the Meet link to this address.</span></label>
-        <p class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>Sessions are recorded and posted publicly on mira.science.</span></p>
+        <p class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>We record each session and post the recording publicly on mira.science.</span></p>
         <button class="btn btn-primary" type="submit">Register</button>
         <p class="msg" role="status"></p>
       </form>
       <form class="way" id="f-atproto" novalidate>
         <h4>With an ATProto RSVP</h4>
-        <p class="way-sub"><span class="tag tag-pub">Public</span><span>Your RSVP is saved on your own account, such as Bluesky, for event apps to display.</span></p>
+        <p class="way-sub"><span class="tag tag-pub">Public</span><span>ATProto is the open network behind Bluesky.</span></p>
+        <p class="way-more">Your RSVP becomes a public record in your account. Event apps such as atmo.rsvp can list it with the event.</p>
         <div class="hp" aria-hidden="true" inert><input type="text" name="trap" tabindex="-1" autocomplete="off" /></div>
         <div data-on>
           <label class="field"><span>Your handle</span><input type="text" name="handle" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you.bsky.social" maxlength="253" /></label>
           <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" maxlength="254" /><span class="hint">We send the calendar invite with the Meet link to this address.</span></label>
-          <p class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>Sessions are recorded and posted publicly on mira.science.</span></p>
+          <p class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>We record each session and post the recording publicly on mira.science.</span></p>
+          <p class="broad" data-broad hidden>Your account’s server cannot limit this page to RSVPs. It will ask you to allow wider access to your account.</p>
           <button class="btn btn-primary" type="submit">Sign in and RSVP</button>
-          <p class="fine-print">You sign in on your account’s own server, which asks you to let this page add an RSVP.</p>
+          <p class="fine-print">You sign in on your account’s own server, which asks your permission for this page to save your RSVP.</p>
         </div>
         <p class="way-off" data-off hidden></p>
         <p class="msg" role="status"></p>
@@ -549,11 +558,13 @@
     <h2 id="publish-dlg-h">Publish to ATProto</h2>
     <p class="dlg-lead" id="publish-lead"></p>
     <label class="field"><span>MIRA’s ATProto handle</span><input type="text" id="pub-handle" autocapitalize="none" spellcheck="false" maxlength="253" /></label>
-    <p class="field-note">You sign in on that account’s server. The page writes the event record, then signs out. It never holds the Meet link.</p>
+    <p class="field-note">After you sign in on that account’s server, the page writes the event record. The sign-in ends as soon as the record is saved.</p>
+    <p class="field-note">The event record is public. Registrants get the Meet link only from the calendar invite.</p>
+    <p class="broad" id="publish-broad" hidden>This account’s server cannot limit the page to event records. It will ask you to allow wider access to the account.</p>
     <p class="msg" id="publish-msg" role="status"></p>
     <div class="dlg-actions">
       <button class="btn btn-ghost" type="button" data-cancel>Cancel</button>
-      <button class="btn btn-primary" type="submit">Sign in and publish</button>
+      <button class="btn btn-primary" type="submit" id="publish-go">Sign in and publish</button>
     </div>
   </form>
 </dialog>
@@ -649,10 +660,15 @@
   const GOING='community.lexicon.calendar.rsvp#going';
   // What the page asks an account's server for: only adding RSVPs (or event records, for MIRA's account), with the
   // broader transition:generic for a server that does not know granular scopes yet. The client metadata lists all.
-  const SCOPE_RSVP='atproto repo:'+RSVP+'?action=create';
+  // The RSVP flow adds or updates the visitor's RSVP to the event, and asks their server for proof that the account is
+  // theirs: a service-auth token for seminar-register (see supabase/functions/seminar-register).
+  const SERVICE_AUD='did:web:mira.science#mira_seminars';
+  const REGISTER_LXM='science.mira.seminars.register';
+  const SCOPE_PROOF='rpc:science.mira.seminars.register?aud=did:web:mira.science%23mira_seminars';
+  const SCOPE_RSVP='atproto repo:'+RSVP+'?action=create&action=update '+SCOPE_PROOF;
   const SCOPE_EVENT='atproto repo:'+EVENT+'?action=create&action=update';
   const SCOPE_FALLBACK='atproto transition:generic';
-  const SCOPE_ALL='atproto repo:'+RSVP+'?action=create repo:'+EVENT+'?action=create&action=update transition:generic';
+  const SCOPE_ALL='atproto repo:'+RSVP+'?action=create&action=update '+SCOPE_PROOF+' repo:'+EVENT+'?action=create&action=update transition:generic';
   const GENERIC='Something went wrong. Try again in a minute.';
   const FAILED='The sessions could not be loaded. Try again in a minute.';
   const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -766,7 +782,8 @@
 
   /* ---------- the data ---------- */
 
-  const state={sessions:[],speakers:new Map(),bySession:new Map(),isAdmin:false,calendar:'off',regs:[],openReg:null,flags:{}};
+  // registered: the sessions this visit registered for, with the address and handle used, so the page can say so.
+  const state={sessions:[],speakers:new Map(),bySession:new Map(),isAdmin:false,calendar:'off',regs:[],openReg:null,registered:new Map()};
 
   function tidy(rows){
     return rows.filter(r=>r&&UUID.test(str(r.id))&&!isNaN(Date.parse(r.starts_at))&&!isNaN(Date.parse(r.ends_at))).map(r=>({
@@ -812,14 +829,17 @@
     wrap.replaceChildren();
     const s=nextSession();
     if(!s){
-      wrap.append(el('div',{class:'none-yet'},el('p',{},'The next session will be announced on this page.')));
+      wrap.append(el('div',{class:'none-yet'},el('p',{},'We will announce the next session on this page.')));
       return;
     }
     const d=parts(s.start,TZ,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     const local=localLine(s.start,s.end);
     const abstract=s.abstract?el('p',{class:'abstract',id:'next-abstract'},s.abstract):null;
     const more=el('button',{class:'act more',type:'button','aria-controls':'next-abstract','aria-expanded':'false',hidden:true},'Read more');
-    const reg=el('button',{class:'btn btn-primary btn-lg',type:'button','aria-expanded':'false','data-reg':true},'Register');
+    const done=state.registered.get(s.id);
+    const reg=done
+      ?el('button',{class:'btn btn-ghost btn-sm',type:'button','aria-expanded':'false','data-reg':true},'Register someone else')
+      :el('button',{class:'btn btn-primary btn-lg',type:'button','aria-expanded':'false','data-reg':true},'Register');
     const box=el('article',{class:'next',id:'session-'+s.id,'aria-labelledby':'next-title'},
       el('div',{class:'when'},
         el('span',{class:'when-tag'},'Next session'),
@@ -831,7 +851,8 @@
         el('p',{class:'times'},range(s.start,s.end,TZ)+' Eastern time',local?el('span',{class:'local'},local):null),
         speakersOf(s).length?el('ul',{class:'people','aria-label':'Speakers'},speakersOf(s).map(p=>personEl(p))):null,
         abstract,abstract?more:null,
-        el('div',{class:'cta'},reg,el('span',{class:'cta-note'},'Online on Google Meet'))));
+        done?el('div',{class:'cta reg-state'},el('p',{},registeredLine(done)),reg)
+            :el('div',{class:'cta'},reg,el('span',{class:'cta-note'},'Online on Google Meet'))));
     wrap.append(box);
     if(abstract){
       abstract.classList.add('clamped');
@@ -850,16 +871,19 @@
 
   function drawLater(){
     const next=nextSession();
-    const later=upcoming().filter(s=>s!==next);
+    // Sessions after the next one; a cancelled session dated before it is not "later".
+    const later=upcoming().filter(s=>s!==next&&(!next||s.start>next.start));
     $('later-block').hidden=!later.length;
     $('later-list').replaceChildren(...later.map(s=>{
       const cancelled=s.status==='cancelled';
-      const btn=cancelled?null:el('button',{class:'btn btn-ghost btn-sm',type:'button','aria-expanded':'false','data-reg':true},'Register');
+      const done=state.registered.get(s.id);
+      const btn=cancelled?null:el('button',{class:'btn btn-ghost btn-sm',type:'button','aria-expanded':'false','data-reg':true},done?'Register someone else':'Register');
       const row=el('li',{class:'row',id:'session-'+s.id},
         el('span',{class:'row-date'},shortDate(s.start)),
         el('div',{class:'row-main'},
           el('span',{class:'row-title'},s.title,cancelled?el('span',{class:'label label-warn'},'Cancelled'):null),
-          el('p',{class:'row-sub'},[range(s.start,s.end,TZ)+' Eastern',namesLine(s)].filter(Boolean).join(' · '))),
+          el('p',{class:'row-sub'},[range(s.start,s.end,TZ)+' Eastern',namesLine(s)].filter(Boolean).join(' · ')),
+          done?el('div',{class:'reg-state'},el('p',{},registeredLine(done))):null),
         el('span',{class:'row-end'},btn));
       if(btn)btn.addEventListener('click',()=>toggleReg(s,row,btn));
       return row;
@@ -928,10 +952,21 @@
     return atprotoMod;
   }
 
+  function registeredLine(d){
+    return 'You are registered. We will send the calendar invite with the Meet link to '+d.email+'.';
+  }
   function closeReg(focusBack){
     const r=state.openReg;
     if(!r)return;
     r.panel.remove();
+    if(state.registered.has(r.session.id)){
+      // Draw the session again in its registered state, in place of the Register button.
+      state.openReg=null;
+      drawNext();drawLater();
+      const b=document.querySelector('#session-'+r.session.id+' [data-reg]');
+      if(focusBack&&b)b.focus();
+      return;
+    }
     r.button.setAttribute('aria-expanded','false');
     r.button.hidden=false;
     if(r.note)r.note.hidden=false;
@@ -941,6 +976,8 @@
   function toggleReg(s,host,button){
     if(state.openReg&&state.openReg.session===s){closeReg(true);return;}
     closeReg(false);
+    // Closing a registered session's panel draws the sessions again, so find this one's elements anew.
+    if(!host.isConnected){host=$('session-'+s.id);button=host&&host.querySelector('button[data-reg]');if(!host||!button)return;}
     const panel=$('tpl-reg').content.firstElementChild.cloneNode(true);
     panel.id='reg';
     host.append(panel);
@@ -993,8 +1030,8 @@
       if(problem){say(msgE,problem,'err');fe.querySelector('[aria-invalid="true"]').focus();return;}
       busy(fe,true);say(msgE,'Registering…');
       try{
-        const r=await callFn('seminar-register',{session_id:s.id,way:'email',name:name.value.trim(),email:email.value.trim(),trap:fe.elements.trap.value});
-        showDone(panel,email.value.trim(),r.invited,null);
+        await callFn('seminar-register',{session_id:s.id,way:'email',name:name.value.trim(),email:email.value.trim(),trap:fe.elements.trap.value});
+        showDone(s,panel,email.value.trim(),null);
       }catch(err){say(msgE,err.message,'err');}
       finally{busy(fe,false);}
     });
@@ -1011,14 +1048,29 @@
       else{const p=checkEmail(email);if(p){problem=p;invalid(email,true);}}
       if(problem){say(msgA,problem,'err');fa.querySelector('[aria-invalid="true"]').focus();return;}
       if(fa.elements.trap.value){say(msgA,'This could not be saved.','err');return;}
+      // A server without narrow scopes asks for wider access. The page says so first and waits for a second press.
+      if(fa.broadUrl&&fa.broadFor===h+' '+email.value.trim()){
+        say(msgA,'Taking you to your account’s server…');
+        location.assign(fa.broadUrl);
+        return;
+      }
+      fa.broadUrl=null;fa.querySelector('[data-broad]').hidden=true;
       busy(fa,true);say(msgA,'Finding your account…');
       try{
         const at=await atproto();
         writeSession(PENDING,{kind:'rsvp',session:s.id,email:email.value.trim(),handle:h,at:Date.now()});
-        const url=await at.signInUrl(h,[SCOPE_RSVP,SCOPE_FALLBACK],{kind:'rsvp',session:s.id});
-        say(msgA,'Taking you to your account’s server…');
+        const r=await at.signInUrl(h,SCOPE_RSVP,SCOPE_FALLBACK,{kind:'rsvp',session:s.id});
         await new Promise(r=>setTimeout(r,200));  // let the browser store the sign-in's state
-        location.assign(url);
+        if(r.broad){
+          fa.broadUrl=String(r.url);fa.broadFor=h+' '+email.value.trim();
+          fa.querySelector('[data-broad]').hidden=false;
+          fa.querySelector('button[type="submit"]').textContent='Continue to your server';
+          busy(fa,false);say(msgA,'');
+          fa.querySelector('button[type="submit"]').focus();
+          return;
+        }
+        say(msgA,'Taking you to your account’s server…');
+        location.assign(r.url);
       }catch(err){
         writeSession(PENDING,null);
         busy(fa,false);
@@ -1032,22 +1084,40 @@
     if(/resolve|not found|could not|handle/i.test(m)&&!/server answered/i.test(m))return 'That handle could not be found. Check it and try again.';
     return m&&m.length<160?m:GENERIC;
   }
-  function showDone(panel,email,invited,handle){
+  // The same answer whether or not the address was registered already: the server does not say which.
+  function showDone(s,panel,email,handle){
+    state.registered.set(s.id,{email,handle});
     panel.querySelector('#reg-ways').hidden=true;
     panel.querySelector('.way-tabs').hidden=true;
     panel.querySelector('#reg-h').textContent='You are registered';
     const done=panel.querySelector('#reg-done');
     done.hidden=false;
-    done.querySelector('[data-invite]').textContent=invited
-      ?'The calendar invite with the Meet link is on its way to '+email+'.'
-      :'The calendar invite with the Meet link will reach '+email+' before the session.';
+    done.querySelector('[data-invite]').textContent='We will send the calendar invite with the Meet link to '+email+' before the session.';
     const r=done.querySelector('[data-rsvp]');
-    if(handle){r.hidden=false;r.textContent='Your RSVP is on your account, @'+handle+'.';}
+    if(handle){r.hidden=false;r.textContent='Your RSVP is in your account, @'+handle+'.';}
     done.focus();
   }
 
-  // After the visitor's account server sends them back: write the RSVP (or reuse one already there), sign out, and
-  // register. The email address waited in this tab's sessionStorage.
+  // The visitor's RSVPs to one event, read through every page of their RSVP records (newest first).
+  async function rsvpsFor(signedIn,eventUri){
+    const found=[];
+    let cursor='';
+    for(let page=0;page<100;page++){
+      const q=new URLSearchParams({repo:signedIn.did,collection:RSVP,limit:'100'});
+      if(cursor)q.set('cursor',cursor);
+      const {res,data}=await request(signedIn.pds.replace(/\/+$/,'')+'/xrpc/com.atproto.repo.listRecords?'+q,{headers:{Accept:'application/json'}});
+      if(!res.ok||!data||!Array.isArray(data.records))throw new Error('Your RSVPs could not be read from your account. Try again.');
+      for(const r of data.records)if(r&&r.value&&r.value.subject&&r.value.subject.uri===eventUri&&typeof r.uri==='string')found.push(r);
+      cursor=typeof data.cursor==='string'?data.cursor:'';
+      if(!cursor||!data.records.length)return found;
+    }
+    throw new Error('Your account holds too many RSVPs to search. Register with email instead.');
+  }
+
+  // After the visitor's account server sends them back: make sure the account holds one RSVP of "going" to the event
+  // (keeping one that is there already, updating it when it says something else, and creating one only when there is
+  // none), get the proof that the account is theirs, sign out, and register. Any failure stops the flow and is shown;
+  // nothing is written after it. The email address waited in this tab's sessionStorage.
   async function finishRsvp(signedIn,pending){
     const s=state.sessions.find(x=>x.id===pending.session);
     const host=s&&(s===nextSession()?document.querySelector('.next'):$('session-'+s.id));
@@ -1060,19 +1130,21 @@
     busy(fa,true);say(msg,'Saving your RSVP…');
     try{
       const subject={uri:s.atUri,cid:s.atCid};
-      let uri=null;
-      try{
-        const q=new URLSearchParams({repo:signedIn.did,collection:RSVP,limit:'100'});
-        const {res,data}=await request(signedIn.pds.replace(/\/+$/,'')+'/xrpc/com.atproto.repo.listRecords?'+q,{headers:{Accept:'application/json'}});
-        const mine=res.ok&&data&&Array.isArray(data.records)?data.records.find(r=>r&&r.value&&r.value.subject&&r.value.subject.uri===s.atUri):null;
-        if(mine&&mine.value.status===GOING)uri=str(mine.uri);
-        else if(mine)uri=str((await atprotoMod.putRecord(signedIn,RSVP,{$type:RSVP,subject,status:GOING},str(mine.uri).split('/').pop())).uri);
-      }catch(_){uri=null;}
-      if(!uri)uri=str((await atprotoMod.putRecord(signedIn,RSVP,{$type:RSVP,subject,status:GOING})).uri);
+      const mine=await rsvpsFor(signedIn,s.atUri);
+      let uri;
+      if(mine.some(r=>r.value.status===GOING)){
+        uri=str(mine.find(r=>r.value.status===GOING).uri);
+      }else if(mine.length){
+        const rkey=str(mine[0].uri).split('/').pop();
+        uri=str((await atprotoMod.putRecord(signedIn,RSVP,{...mine[0].value,$type:RSVP,subject,status:GOING},rkey)).uri);
+      }else{
+        uri=str((await atprotoMod.putRecord(signedIn,RSVP,{$type:RSVP,subject,status:GOING})).uri);
+      }
+      const proof=await atprotoMod.serviceAuth(signedIn,SERVICE_AUD,REGISTER_LXM,60);
       await atprotoMod.signOut(signedIn);
       say(msg,'Registering…');
-      const r=await callFn('seminar-register',{session_id:s.id,way:'atproto',email:pending.email,did:signedIn.did,handle:pending.handle,rsvp_uri:uri,trap:''});
-      showDone(panel,pending.email,r.invited,pending.handle);
+      await callFn('seminar-register',{session_id:s.id,way:'atproto',email:pending.email,did:signedIn.did,handle:pending.handle,rsvp_uri:uri,proof,trap:''});
+      showDone(s,panel,pending.email,pending.handle);
     }catch(err){
       await atprotoMod.signOut(signedIn).catch(()=>{});
       say(msg,err.message||GENERIC,'err');
@@ -1085,7 +1157,7 @@
     if(!adminToken()){$('admin-hint').hidden=location.hash!=='#admin';return;}
     try{
       const r=await callFn('seminar-admin',{action:'check'},true);
-      state.isAdmin=r.admin===true;state.calendar=str(r.calendar)||'off';
+      state.isAdmin=r.admin===true;state.calendar=str(r.calendar)||'off';state.publisher=str(r.publisher)||null;
     }catch(_){state.isAdmin=false;}
     $('admin-bar').hidden=!state.isAdmin;
     $('admin').hidden=!state.isAdmin;
@@ -1106,9 +1178,13 @@
   }
 
   function drawAdmin(){
-    $('admin-note').textContent=state.calendar==='off'
-      ?'Google Calendar is not connected yet, so add each registrant to the session’s calendar invite by hand. “Copy emails” copies their addresses.'
-      :state.calendar==='stub'?'The calendar step runs as a local stand-in and calls no Google service.':'';
+    $('admin-note').replaceChildren(...(state.calendar==='off'?[
+      el('span',{},'Google Calendar is not connected yet. '),
+      el('span',{},'Until it is, you create each session’s event and its Meet link in Google Calendar yourself. '),
+      el('strong',{},'Before you add any guest, turn off “See guest list” under the event’s guest permissions,'),
+      el('span',{},' so that guests cannot see each other’s addresses. '),
+      el('span',{},'Each session’s registrations show who still needs an invite.')]
+      :state.calendar==='stub'?[el('span',{},'This local test uses a stand-in in place of Google Calendar.')]:[]));
     // Coming sessions first, soonest at the top, then past ones, newest first.
     const all=[...upcoming().sort((a,b)=>a.start-b.start),...state.sessions.filter(s=>s.end.getTime()<=now()).sort((a,b)=>b.start-a.start)];
     $('n-sessions').textContent=all.length;
@@ -1140,6 +1216,7 @@
     const stale=s.atUri&&s.publishedAt&&s.updatedAt&&s.updatedAt>s.publishedAt;
     const at=s.atUri?(stale?el('span',{class:'label label-warn'},'Changed since publishing'):el('span',{class:'label label-ok'},'On ATProto')):el('span',{class:'label'},'Not on ATProto');
     const edit=el('button',{class:'act',type:'button'},'Edit');
+    const owed=regs.filter(r=>!r.invited_at).length;
     const regBtn=el('button',{class:'act',type:'button','aria-expanded':'false'},'Registrations ('+regs.length+')');
     const pub=el('button',{class:'act',type:'button'},s.atUri?'Update on ATProto':'Publish to ATProto');
     const del=regs.length?null:el('button',{class:'act act-danger',type:'button'},'Delete');
@@ -1161,7 +1238,8 @@
       el('div',{class:'arow-top'},
         el('div',{class:'arow-main'},
           el('div',{class:'arow-title'},s.title,s.status==='cancelled'?el('span',{class:'label label-warn'},'Cancelled'):null,at),
-          el('div',{class:'arow-sub'},[when,namesLine(s)].filter(Boolean).join(' · '))),
+          el('div',{class:'arow-sub'},[when,namesLine(s)].filter(Boolean).join(' · '),
+            owed?el('span',{class:'owed'},' · '+(owed===1?'1 not invited yet':owed+' not invited yet')):null)),
         el('div',{class:'arow-acts'},edit,regBtn,pub,del)),
       msg,box);
   }
@@ -1169,12 +1247,26 @@
   function drawRegs(s,box){
     const regs=regsOf(s);
     if(!regs.length){box.replaceChildren(el('p',{class:'empty-line',style:'padding:0'},'Nobody has registered yet.'));return;}
-    const copy=el('button',{class:'btn btn-ghost btn-sm',type:'button'},'Copy emails');
-    const note=el('span',{},regs.length===1?'1 registration':regs.length+' registrations');
-    copy.addEventListener('click',async()=>{
-      const text=regs.map(r=>str(r.email)).join(', ');
+    // The registrants still to invite, as listed now: Mark invited marks exactly these, not one who registers meanwhile.
+    const owed=regs.filter(r=>!r.invited_at);
+    const note=el('span',{},(regs.length===1?'1 registration':regs.length+' registrations')+(owed.length?', '+owed.length+' not invited yet':', all invited'));
+    const label=owed.length===1?'Copy 1 address to invite':'Copy '+owed.length+' addresses to invite';
+    const copy=owed.length?el('button',{class:'btn btn-ghost btn-sm',type:'button'},label):null;
+    const mark=owed.length?el('button',{class:'btn btn-ghost btn-sm',type:'button'},owed.length===1?'Mark 1 invited':'Mark '+owed.length+' invited'):null;
+    if(copy)copy.addEventListener('click',async()=>{
+      const text=owed.map(r=>str(r.email)).join(', ');
       try{await navigator.clipboard.writeText(text);copy.textContent='Copied';}catch(_){prompt('Copy these addresses:',text);}
-      setTimeout(()=>{copy.textContent='Copy emails';},2000);
+      setTimeout(()=>{copy.textContent=label;},2000);
+    });
+    if(mark)mark.addEventListener('click',async()=>{
+      if(!confirm('Mark '+(owed.length===1?'this registrant':'these '+owed.length+' registrants')+' as added to the calendar invite?'))return;
+      mark.disabled=true;
+      try{
+        await callFn('seminar-admin',{action:'mark-invited',ids:owed.map(r=>r.id)},true);
+        await loadRegs();drawAdmin();
+        const row=$('admin-'+s.id);if(row){row.querySelector('[aria-expanded]').click();}
+        say('admin-msg','Marked as invited.','ok');
+      }catch(err){mark.disabled=false;alert(err.message);}
     });
     const tbody=el('tbody',{},regs.map(r=>{
       const del=el('button',{class:'act act-danger',type:'button'},'Delete');
@@ -1188,7 +1280,7 @@
       return el('tr',{},el('td',{},who),el('td',{},str(r.email)),el('td',{},r.way==='atproto'?'ATProto RSVP':'Email'),
         el('td',{},r.created_at?shortDate(new Date(r.created_at)):''),el('td',{},r.invited_at?'Invited':'Not invited yet'),el('td',{},del));
     }));
-    box.replaceChildren(el('div',{class:'regs-top'},note,copy),
+    box.replaceChildren(el('div',{class:'regs-top'},note,el('div',{class:'regs-acts'},copy,mark)),
       el('table',{class:'rtable'},el('thead',{},el('tr',{},['Who','Email','How','Registered','Calendar',''].map(h=>el('th',{scope:'col'},h)))),tbody));
   }
 
@@ -1291,14 +1383,17 @@
   });
 
   // Publishing a session's event record as MIRA's account.
-  let publishing=null;
+  let publishing=null,publishBroad=null;
   function openPublish(s){
     publishing=s;
+    publishBroad=null;$('publish-broad').hidden=true;$('publish-go').textContent='Sign in and publish';
     $('publish-dlg-h').textContent=s.atUri?'Update on ATProto':'Publish to ATProto';
     $('publish-lead').textContent='“'+s.title+'”, '+shortDate(s.start)+'.';
     let last='';try{last=localStorage.getItem(PUB_HANDLE)||'';}catch(_){}
     $('pub-handle').value=last;
-    say('publish-msg',oauthClient()?'':'ATProto sign-in works only on mira.science.',oauthClient()?null:'err');
+    const off=!state.publisher?'Publishing to ATProto is off until MIRA’s ATProto account is set.':!oauthClient()?'ATProto sign-in works only on mira.science.':'';
+    say('publish-msg',off,off?'err':null);
+    $('publish-go').disabled=!!off;
     $('publish-dlg').showModal();$('pub-handle').focus();
   }
   $('publish-form').addEventListener('submit',async e=>{
@@ -1306,20 +1401,28 @@
     const h=$('pub-handle').value.trim().replace(/^@/,'').toLowerCase();
     if(!HANDLE.test(h)){say('publish-msg','Give the account’s handle.','err');$('pub-handle').focus();return;}
     try{localStorage.setItem(PUB_HANDLE,h);}catch(_){}
+    if(publishBroad&&publishBroad.handle===h){location.assign(publishBroad.url);return;}
+    publishBroad=null;$('publish-broad').hidden=true;
     say('publish-msg','Finding the account…');
     try{
       const at=await atproto();
       writeSession(PENDING,{kind:'publish',session:publishing.id,at:Date.now()});
-      const url=await at.signInUrl(h,[SCOPE_EVENT,SCOPE_FALLBACK],{kind:'publish',session:publishing.id});
+      const r=await at.signInUrl(h,SCOPE_EVENT,SCOPE_FALLBACK,{kind:'publish',session:publishing.id});
       await new Promise(r=>setTimeout(r,200));
-      location.assign(url);
+      if(r.broad){
+        publishBroad={handle:h,url:String(r.url)};
+        $('publish-broad').hidden=false;$('publish-go').textContent='Continue to the server';say('publish-msg','');
+        return;
+      }
+      location.assign(r.url);
     }catch(err){writeSession(PENDING,null);say('publish-msg',atMessage(err),'err');}
   });
 
   function eventRecord(s){
     const names=namesLine(s);
     const description=[s.abstract,names?'Speakers: '+names+'.':'',
-      'Online on Google Meet. Register at '+SITE+' to get the link. The session is recorded and posted on mira.science.'].filter(Boolean).join('\n\n');
+      'The seminar runs online on Google Meet. To join, register at '+SITE+'. Registrants receive a calendar invite with the Meet link.',
+      'We record each session and post the recording publicly on mira.science.'].filter(Boolean).join('\n\n');
     return {$type:EVENT,name:s.title,description,createdAt:new Date(s.createdAt||Date.now()).toISOString(),
       startsAt:s.start.toISOString(),endsAt:s.end.toISOString(),
       mode:EVENT+'#virtual',status:EVENT+(s.status==='cancelled'?'#cancelled':'#scheduled'),
@@ -1330,6 +1433,7 @@
     try{
       if(!s)throw new Error('That session is not on the page any more.');
       if(!state.isAdmin)throw new Error('Sign in on the library page first, then publish again.');
+      if(!state.publisher||signedIn.did!==state.publisher)throw new Error('Sign in with MIRA’s own ATProto account to publish. Nothing was written.');
       const sameRepo=s.atUri&&s.atUri.startsWith('at://'+signedIn.did+'/');
       const out=await atprotoMod.putRecord(signedIn,EVENT,eventRecord(s),sameRepo?s.atUri.split('/').pop():undefined);
       await atprotoMod.signOut(signedIn);
