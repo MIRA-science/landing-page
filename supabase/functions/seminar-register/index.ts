@@ -12,17 +12,16 @@
 //    the account's own repository and checks that it is an RSVP of "going" whose subject is this session's event
 //    record. A DID and an RSVP address copied from someone else's public records are refused, since the caller cannot
 //    sign for that account.
-// 3. Saves the registration (seminar_register), which checks every field. A repeat of an address that is already
-//    registered for the session saves nothing and gets the same answer, so the answer never shows who is on the list.
-//    A repeat of an ATProto account is told so, with the address its invite goes to, partly hidden: the caller has
-//    proved the account is theirs, so this tells no one else anything.
+// 3. Saves the registration (seminar_register), which checks every field. A repeat of an address or of an ATProto
+//    account saves nothing and gets the same answer as a new registration, so the answer never shows who is on the
+//    list; it counts toward the network's limit like a new one.
 // 4. For a new registration, when the calendar step is on, adds the email address as a guest on the session's
 //    calendar event.
 // The answer never holds the Meet link.
 import { admin, preflight, reply } from '../_shared/library.ts';
 import {
   AtprotoError, DID_RE, GENERIC, GOING, RSVP, UUID, addCalendarGuest, calendarMode, callerAddress, confirmedHandle,
-  getRecord, maskEmail, parseAtUri, refusal, resolveDid, str, verifyServiceToken,
+  getRecord, parseAtUri, refusal, resolveDid, str, verifyServiceToken,
 } from '../_shared/seminars.ts';
 
 Deno.serve(async (req) => {
@@ -97,11 +96,9 @@ Deno.serve(async (req) => {
         console.error('calendar step failed', data.id, e instanceof Error ? e.message : e);
       }
     }
-    // The account's proven owner is told the account is registered already. Every other repeat gets the same answer as
-    // a new registration.
-    if (data?.account_registered && typeof data.email === 'string') {
-      return reply(req, 200, { ok: true, account_registered: true, invite_to: maskEmail(data.email) });
-    }
+    // The same answer for a new registration and a repeat. (With the calendar step on, a new registration waits for
+    // Google first and a repeat does not; build package 3 must give both the same timing, or answer before it calls
+    // Google.)
     return reply(req, 200, { ok: true });
   } catch (err) {
     console.error(err);

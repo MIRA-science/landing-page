@@ -120,7 +120,8 @@ Deno.serve(async (req) => {
 
       case 'delete-registrations': {
         const ids = Array.isArray(body.ids) ? body.ids : [];
-        if (!ids.length || ids.length > 2000 || !ids.every((x: unknown) => UUID.test(str(x)))) {
+        if (ids.length > 2000) return reply(req, 400, { error: 'Delete at most 2,000 registrations at a time.' });
+        if (!ids.length || !ids.every((x: unknown) => UUID.test(str(x)))) {
           return reply(req, 400, { error: 'Choose the registrations to delete.' });
         }
         const { data, error } = await admin.rpc('seminar_admin_delete_registrations', { p_admin, p_ids: ids });
@@ -129,7 +130,8 @@ Deno.serve(async (req) => {
 
       case 'mark-invited': {
         const ids = Array.isArray(body.ids) ? body.ids : [];
-        if (!ids.length || ids.length > 2000 || !ids.every((x: unknown) => UUID.test(str(x)))) {
+        if (ids.length > 2000) return reply(req, 400, { error: 'Mark at most 2,000 registrations at a time.' });
+        if (!ids.length || !ids.every((x: unknown) => UUID.test(str(x)))) {
           return reply(req, 400, { error: 'Choose the registrations to mark.' });
         }
         const { data, error } = await admin.rpc('seminar_admin_mark_invited', { p_admin, p_ids: ids });
