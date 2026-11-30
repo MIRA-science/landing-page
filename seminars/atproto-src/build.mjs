@@ -29,19 +29,31 @@ const result = await build({
   write: false,
 });
 
-// The packages that ended up in the bundle, from esbuild's own list of inputs.
-const names = new Set();
-for (const input of Object.keys(result.metafile.inputs)) {
-  const m = /node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(input.replace(/\\/g, '/'));
-  if (m) names.add(m[1]);
+// The packages that ended up in the bundle, from esbuild's own list of inputs. A file belongs to the package of the
+// last node_modules folder in its path, so a package nested inside another (such as a second nanoid under
+// @atcute/oauth-crypto) is credited as itself, with its own version and licence.
+function packageDirs(inputs) {
+  const dirs = new Set();
+  for (const raw of inputs) {
+    const input = raw.replace(/\\/g, '/');
+    const all = [...input.matchAll(/node_modules\/(?:@[^/]+\/)?[^/]+\//g)];
+    if (all.length) {
+      const last = all[all.length - 1];
+      dirs.add(input.slice(0, last.index + last[0].length - 1));
+    }
+  }
+  return [...dirs].sort();
 }
-const packages = [...names].sort().map((name) => {
-  const dir = join(here, 'node_modules', name);
+const seen = new Map();
+for (const rel of packageDirs(Object.keys(result.metafile.inputs))) {
+  const dir = join(here, rel);
   const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
   const file = readdirSync(dir).find((f) => /^(licen[cs]e|copying)(\.(md|txt))?$/i.test(f));
-  if (!file) throw new Error(`${name} has no licence file`);
-  return { name, version: pkg.version, license: pkg.license, text: lines(readFileSync(join(dir, file), 'utf8')) };
-});
+  if (!file) throw new Error(`${rel} has no licence file`);
+  const key = `${pkg.name}@${pkg.version}`;
+  if (!seen.has(key)) seen.set(key, { name: pkg.name, version: pkg.version, license: pkg.license, text: lines(readFileSync(join(dir, file), 'utf8')) });
+}
+const packages = [...seen.values()].sort((a, b) => `${a.name}@${a.version}`.localeCompare(`${b.name}@${b.version}`));
 
 writeFileSync(join(here, 'LICENSES.txt'), [
   'The licences of the npm packages bundled into ../atproto.js, written by build.mjs.',
@@ -54,7 +66,7 @@ const header = [
   '// it is built from atproto-src/entry.js by atproto-src/build.mjs. It bundles these npm packages, whose licence texts',
   '// are in atproto-src/LICENSES.txt:',
   ...packages.map((p) => `//   ${p.name}@${p.version} (${p.license})`),
-  ...packages.filter((p) => p.license === 'MIT').flatMap((p) => ['//', `// ${p.name}:`, ...p.text.map((l) => `// ${l}`.trimEnd())]),
+  ...packages.filter((p) => p.license === 'MIT').flatMap((p) => ['//', `// ${p.name}@${p.version}:`, ...p.text.map((l) => `// ${l}`.trimEnd())]),
   '',
 ].join('\n');
 writeFileSync(out, header + result.outputFiles[0].text);
