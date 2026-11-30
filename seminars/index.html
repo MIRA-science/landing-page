@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MIRA · Seminars</title>
+<meta name="description" content="MIRA's monthly online seminar. See the next session, register, and watch past sessions." />
+<link rel="canonical" href="https://mira.science/seminars/" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https:; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script>
+  /* set theme before first paint to avoid a flash */
+  (function(){
+    try{
+      var stored=localStorage.getItem('mira-theme');
+      var sys=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', stored || (sys?'dark':'light'));
+    }catch(e){document.documentElement.setAttribute('data-theme','light');}
+  })();
+</script>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#ffffff;--ink:#16181b;--ink-2:#33373c;--muted:#5b616a;--faint:#6b717a;
+    --line:#e9eaec;--line-soft:#f3f4f5;--accent:#1d5440;--accent-deep:#163f30;
+    --tint-1:#f6f8f7;--tint-2:#eef2f0;--card-bg:#ffffff;
+    --footer-bg:#0f2c21;--footer-text:#ffffff;--footer-muted:#b6cdc1;
+    --danger:#b4342b;
+    --sans:"Schibsted Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;
+    --mono:"Geist Mono",ui-monospace,SFMono-Regular,monospace;
+    --maxw:1080px;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0c1411;--ink:#e9efeb;--ink-2:#cad6d0;--muted:#93a39b;--faint:#7f8f87;
+    --line:#1f2b26;--line-soft:#172019;--accent:#7fd3a8;--accent-deep:#9ce3c1;
+    --tint-1:#0f1814;--tint-2:#121d18;--card-bg:#16241d;
+    --footer-bg:#0a1d15;--footer-text:#e9efeb;--footer-muted:#8ba197;
+    --danger:#f08c84;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:82px;-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;font-weight:400;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;transition:background-color .3s ease,color .3s ease}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit}
+  ::selection{background:var(--accent);color:var(--bg)}
+  [hidden]{display:none !important}
+  a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 32px}
+  .vh{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .3s,background-color .3s}
+  nav.scrolled{border-color:var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:66px}
+  .brand{display:inline-flex;align-items:center}
+  .logo{height:21px;width:auto;display:block;color:inherit}
+  .logo text{font-family:var(--sans)}
+  .nav-right{display:flex;align-items:center;gap:24px}
+  .nav-links{display:flex;gap:28px}
+  .nav-links a{font-size:14.5px;color:var(--muted);transition:color .2s}
+  .nav-links a:hover{color:var(--ink)}
+  .theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:color .2s,border-color .2s}
+  .theme-toggle:hover{color:var(--ink);border-color:var(--ink-2)}
+  .theme-toggle svg{width:18px;height:18px}
+  .theme-toggle .ico-sun{display:none}
+  [data-theme="dark"] .theme-toggle .ico-moon{display:none}
+  [data-theme="dark"] .theme-toggle .ico-sun{display:block}
+  .nav-cta{font-size:14px;font-weight:500;background:var(--accent);color:var(--bg);padding:9px 17px;border-radius:7px;transition:background .2s,transform .2s}
+  .nav-cta:hover{background:var(--accent-deep);transform:translateY(-1px)}
+  .menu-toggle{display:none;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:color .2s,border-color .2s}
+  .menu-toggle:hover{color:var(--ink);border-color:var(--ink-2)}
+  .menu-toggle svg{width:18px;height:18px}
+  .menu-toggle .ico-close{display:none}
+  nav.open .menu-toggle .ico-menu{display:none}
+  nav.open .menu-toggle .ico-close{display:block}
+  @media(max-width:760px){
+    .nav-right{gap:10px}
+    .menu-toggle{display:inline-flex}
+    .nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;padding:6px 22px 14px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 12px 24px -16px rgba(0,0,0,.25)}
+    nav.open{border-color:var(--line)}
+    nav.open .nav-links{display:flex}
+    .nav-links a{font-size:16px;padding:13px 0;border-bottom:1px solid var(--line);color:var(--ink-2)}
+    .nav-links a:last-child{border-bottom:0}
+  }
+  @media(max-width:380px){.nav-right{gap:8px}.nav-cta{white-space:nowrap;padding:9px 11px;font-size:13px}}
+
+  /* PAGE HEADER */
+  .page-head{padding:52px 0 0}
+  .page-head h1{font-size:38px;line-height:1.12;font-weight:500;letter-spacing:-.028em;color:var(--ink)}
+  .page-head .lede{font-size:18px;line-height:1.55;color:var(--ink-2);max-width:57ch;margin-top:12px}
+  .admin-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:22px;padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--tint-1);font-size:14.5px;color:var(--ink-2)}
+  .admin-bar a{color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+
+  /* BUTTONS AND FIELDS */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:500;line-height:1.2;border-radius:8px;padding:11px 18px;cursor:pointer;border:1px solid transparent;transition:background-color .15s,border-color .15s,color .15s;white-space:nowrap}
+  .btn-primary{background:var(--accent);color:var(--bg)}
+  .btn-primary:hover{background:var(--accent-deep)}
+  .btn-ghost{background:transparent;color:var(--ink-2);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--ink-2);color:var(--ink)}
+  .btn[disabled]{opacity:.55;cursor:default}
+  .btn-sm{font-size:14px;padding:8px 13px}
+  .btn-lg{font-size:16px;padding:13px 26px}
+  .act{background:none;border:0;padding:2px 0;font-size:14px;line-height:1.4;color:var(--ink-2);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;transition:color .15s}
+  .act:hover{color:var(--ink);text-decoration-color:currentColor}
+  .act[disabled]{opacity:.55;cursor:default}
+  .act-danger{color:var(--danger)}
+  .act-danger:hover{color:var(--danger)}
+  .msg{font-size:14.5px;line-height:1.5}
+  .msg:empty{display:none}
+  .msg.err{color:var(--danger)}
+  .msg.ok{color:var(--accent)}
+  .field{display:block;font-size:14px;font-weight:500;color:var(--ink-2);margin-bottom:14px}
+  .field > span{display:block;margin-bottom:6px}
+  .field em{font-style:normal;font-weight:400;color:var(--muted)}
+  .field input,.field select,.field textarea{width:100%;font:inherit;font-size:15.5px;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;transition:border-color .15s}
+  .field textarea{resize:vertical;min-height:84px}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .field input::placeholder{color:var(--faint)}
+  .field [aria-invalid="true"]{border-color:var(--danger)}
+  .field .hint{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:5px}
+  .hp{position:absolute !important;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+  .ext{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+  .ext:hover{color:var(--accent-deep);text-decoration-thickness:2px}
+
+  /* MAIN */
+  .sem{padding:32px 0 104px;min-height:50vh}
+  .load-box{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:22px 24px;border:1px solid var(--line);border-radius:12px}
+  .load-msg{font-size:16px;line-height:1.5;color:var(--ink-2)}
+
+  /* THE NEXT SESSION */
+  .next{display:grid;grid-template-columns:168px minmax(0,1fr);gap:0 40px;padding:32px 36px 34px;border:1px solid var(--line);border-radius:14px;background:var(--tint-1)}
+  .next.flash,.row.flash{background:var(--tint-2)}
+  .when{border-right:1px solid var(--line);padding-right:28px}
+  .when-tag{font-size:14px;font-weight:500;color:var(--accent)}
+  .when-day{display:block;margin-top:6px;font-size:64px;line-height:1;font-weight:500;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums}
+  .when-month{display:block;margin-top:8px;font-size:17px;line-height:1.35;font-weight:500;color:var(--ink)}
+  .when-wd{display:block;font-size:15px;line-height:1.4;color:var(--muted)}
+  .next-body{min-width:0}
+  .next-title{font-size:30px;line-height:1.18;font-weight:600;letter-spacing:-.022em;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+  .times{margin-top:10px;font-size:16px;line-height:1.5;color:var(--ink-2)}
+  .times .local{display:block;font-size:14.5px;color:var(--muted)}
+  .people{list-style:none;display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:18px}
+  .person{font-size:15.5px;line-height:1.4;min-width:0}
+  .person .pn{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+  .person a.pn{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+  .person a.pn:hover{text-decoration-color:currentColor}
+  .person .pa{display:block;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+  .abstract{margin-top:18px;font-size:16px;line-height:1.62;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere;max-width:62ch}
+  .abstract.clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+  .more{margin-top:4px}
+  .cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:24px}
+  .cta-note{font-size:14px;color:var(--muted)}
+  .none-yet{padding:28px 32px;border:1px solid var(--line);border-radius:14px;background:var(--tint-1)}
+  .none-yet p{font-size:17px;color:var(--ink-2)}
+  .skel{padding:32px 36px;border:1px solid var(--line);border-radius:14px}
+  .skel span{display:block;height:14px;border-radius:7px;background:var(--line-soft)}
+  .skel span:nth-child(1){width:38%;height:26px}
+  .skel span:nth-child(2){width:24%;margin-top:16px}
+  .skel span:nth-child(3){width:70%;margin-top:22px}
+  .skel span:nth-child(4){width:62%;margin-top:10px}
+  @media (prefers-reduced-motion:no-preference){.skel{animation:pulse 1.4s ease-in-out infinite}}
+  @keyframes pulse{50%{opacity:.5}}
+
+  /* REGISTER */
+  .reg{grid-column:1/-1;margin-top:28px;padding-top:26px;border-top:1px solid var(--line)}
+  .reg-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .reg-head h3{font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.012em}
+  .ways{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+  .way{padding:22px 24px 24px;min-width:0}
+  .way + .way{border-left:1px solid var(--line)}
+  .way h4{font-size:16.5px;line-height:1.35;font-weight:600;color:var(--ink)}
+  .way-sub{display:flex;align-items:baseline;gap:8px;margin:4px 0 18px;font-size:14px;line-height:1.5;color:var(--muted)}
+  .tag{flex:none;font-size:12.5px;line-height:1.6;font-weight:500;border-radius:999px;padding:0 8px;background:var(--tint-2);color:var(--ink-2)}
+  .tag-pub{color:var(--accent)}
+  .notice{display:flex;gap:8px;align-items:flex-start;margin:4px 0 16px;font-size:14px;line-height:1.5;color:var(--ink-2)}
+  .notice svg{flex:none;width:16px;height:16px;margin-top:2px;color:var(--muted)}
+  .way .btn{width:100%}
+  .way .msg{margin-top:10px}
+  .fine-print{margin-top:10px;font-size:13px;line-height:1.5;color:var(--muted)}
+  .fine-print a,.reg-foot a{text-decoration:underline;text-underline-offset:2px}
+  .reg-foot{margin-top:12px;font-size:13.5px;color:var(--muted)}
+  .way-off{font-size:14.5px;line-height:1.5;color:var(--muted);padding:2px 0 4px}
+  .done{margin-top:18px;padding:22px 24px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+  .done h4{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;color:var(--ink)}
+  .done h4 svg{width:20px;height:20px;color:var(--accent)}
+  .done p{margin-top:6px;font-size:15.5px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
+
+  /* LISTS */
+  .block{margin-top:64px}
+  .block > h2{font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-.018em;color:var(--ink)}
+  .list{list-style:none;margin-top:16px;border-top:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:6px 28px;align-items:baseline;padding:18px 4px;border-bottom:1px solid var(--line);transition:background-color .3s}
+  .row-date{font-size:15px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+  .row-main{min-width:0}
+  .row-title{font-size:17px;line-height:1.4;font-weight:600;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+  .row-sub{margin-top:3px;font-size:14.5px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+  .row-end{justify-self:end;white-space:nowrap}
+  .rec{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--accent)}
+  .rec svg{width:18px;height:18px}
+  .rec:hover{color:var(--accent-deep);text-decoration:underline;text-underline-offset:3px}
+  .rec-none{font-size:14.5px;color:var(--muted)}
+  .row .reg{grid-column:1/-1;margin-top:10px}
+  .label{display:inline-block;margin-left:8px;font-size:12.5px;line-height:1.6;font-weight:500;color:var(--muted);background:var(--tint-2);border-radius:999px;padding:0 8px;vertical-align:2px;white-space:nowrap}
+  .label-warn{color:var(--danger)}
+  .label-ok{color:var(--accent)}
+  .spk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;list-style:none;margin-top:16px;border-top:1px solid var(--line)}
+  .spk li{padding:14px 4px;border-bottom:1px solid var(--line);min-width:0}
+  .spk .pn{font-size:16px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+  .spk a.pn{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+  .spk a.pn:hover{text-decoration-color:currentColor}
+  .spk .pa{display:block;font-size:14.5px;color:var(--muted);overflow-wrap:anywhere}
+  .spk .ps{display:block;margin-top:3px;font-size:14px;color:var(--ink-2)}
+  .spk .ps a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+  .spk .ps a:hover{text-decoration-color:currentColor}
+
+  /* ADMIN */
+  .admin{margin-top:88px;padding-top:40px;border-top:2px solid var(--line)}
+  .admin > h2{font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-.018em}
+  .admin-note{margin-top:8px;font-size:14.5px;line-height:1.5;color:var(--muted);max-width:75ch}
+  .bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-top:20px;border-bottom:1px solid var(--line)}
+  .bar .btn{margin-bottom:9px}
+  .tabs{display:flex;gap:28px;min-width:0}
+  .tab{display:inline-flex;align-items:baseline;gap:8px;padding:12px 0 11px;margin-bottom:-1px;background:none;border:0;border-bottom:2px solid transparent;font-size:16px;font-weight:500;line-height:1.4;color:var(--muted);cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s}
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+  .tab .n{font-size:14px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+  .alist{list-style:none}
+  .arow{padding:16px 4px;border-bottom:1px solid var(--line)}
+  .arow-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px}
+  .arow-main{min-width:0;flex:1 1 360px}
+  .arow-title{font-size:16px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+  .arow-sub{margin-top:2px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+  .arow-acts{display:flex;flex-wrap:wrap;gap:4px 16px}
+  .arow .msg{margin-top:8px}
+  .regs{margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--tint-1)}
+  .regs-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px;font-size:14px;color:var(--ink-2)}
+  .rtable{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+  .rtable th{padding:0 12px 6px 0;border-bottom:1px solid var(--line);text-align:left;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .rtable td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2);overflow-wrap:anywhere}
+  .rtable tr:last-child td{border-bottom:0}
+  .rtable td:last-child,.rtable th:last-child{padding-right:0;text-align:right}
+  .empty-line{padding:18px 4px;font-size:15px;color:var(--muted)}
+
+  /* DIALOGS */
+  .dlg{border:1px solid var(--line);border-radius:14px;background:var(--card-bg);color:var(--ink);width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 48px);margin:auto;padding:28px 30px 24px}
+  .dlg::backdrop{background:rgba(6,16,12,.55)}
+  .dlg h2{font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.015em;margin-bottom:18px}
+  .dlg .msg{margin-top:12px}
+  .dlg-lead{font-size:14.5px;line-height:1.55;color:var(--ink-2);margin:-8px 0 16px}
+  .grid3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+  .field-note{margin:-6px 0 14px;font-size:13px;color:var(--muted)}
+  .picked{list-style:none;margin:0 0 10px;border-top:1px solid var(--line)}
+  .picked:empty{display:none}
+  .picked li{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:15px}
+  .picked .pk-n{width:18px;font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .picked .pk-name{flex:1;min-width:0;overflow-wrap:anywhere}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;background:none;border:0;border-radius:6px;color:var(--muted);cursor:pointer}
+  .icon-btn:hover{background:var(--tint-2);color:var(--ink)}
+  .icon-btn[disabled]{opacity:.35;cursor:default;background:none}
+  .icon-btn svg{width:16px;height:16px}
+  .pick-add{display:flex;gap:8px;align-items:flex-start}
+  .pick-add .field{flex:1;margin-bottom:0}
+  .new-spk{margin-top:12px;padding:14px 16px 4px;border:1px solid var(--line);border-radius:10px;background:var(--tint-1)}
+  .new-spk .actions{display:flex;gap:8px;margin-bottom:12px}
+  fieldset.field{border:0;min-width:0}
+  fieldset.field legend{font-size:14px;font-weight:500;color:var(--ink-2);margin-bottom:6px;padding:0}
+  .dlg-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+
+  .way-tabs{display:none}
+  @media(max-width:860px){
+    /* One choice at a time on narrow screens: two tabs over one form. */
+    .way-tabs{display:flex;gap:6px;margin-top:16px}
+    .way-tab{flex:1;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14.5px;font-weight:500;line-height:1.3;color:var(--ink-2);cursor:pointer;transition:border-color .15s,background-color .15s,color .15s}
+    .way-tab:hover{border-color:var(--ink-2);color:var(--ink)}
+    .way-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+    .ways{grid-template-columns:minmax(0,1fr);margin-top:10px}
+    .way + .way{border-left:0}
+    .way h4{display:none}
+    .way-sub{margin-top:0}
+    .reg[data-way="email"] #f-atproto,.reg[data-way="atproto"] #f-email{display:none}
+  }
+  @media(max-width:700px){
+    .next{grid-template-columns:minmax(0,1fr);padding:24px 22px 26px}
+    .when{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 5px;border-right:0;padding:0 0 14px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+    .when-tag{flex:1 1 100%;order:-2}
+    .when-day{display:inline;margin:0;font-size:17px;letter-spacing:0;font-weight:600}
+    .when-month{display:inline;margin:0;font-size:17px;font-weight:600}
+    .when-wd{display:inline;font-size:17px;color:var(--ink);font-weight:600;order:-1}
+    .when-wd::after{content:","}
+    .next-title{font-size:25px}
+    .row{grid-template-columns:minmax(0,1fr);gap:2px}
+    .row-date{font-size:14px}
+    .row-end{justify-self:start;margin-top:8px}
+    .spk{grid-template-columns:minmax(0,1fr)}
+    .way{padding:18px 18px 20px}
+    .grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .grid3 > :first-child{grid-column:1/-1}
+    .rtable thead{display:none}
+    .rtable,.rtable tbody,.rtable tr,.rtable td{display:block;width:auto}
+    .rtable tr{padding:8px 0;border-bottom:1px solid var(--line)}
+    .rtable tr:last-child{border-bottom:0}
+    .rtable td{padding:0;border:0;text-align:left !important}
+  }
+  @media(max-width:560px){
+    .wrap{padding:0 20px}
+    .page-head{padding-top:34px}
+    .page-head h1{font-size:31px}
+    .page-head .lede{font-size:17px}
+    .sem{padding:24px 0 80px}
+    .next{padding:20px 18px 22px;border-radius:12px}
+    .next-title{font-size:23px}
+    .cta .btn{width:100%}
+    .block{margin-top:52px}
+    .block > h2{font-size:21px}
+    .dlg{padding:22px 18px 18px}
+    .grid2{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:0s !important}}
+
+  /* footer */
+  footer{background:var(--footer-bg);color:var(--footer-text);border-top:0;padding:56px 0 60px;transition:background-color .3s ease}
+  .foot{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap}
+  .foot .brand{margin-bottom:12px;color:var(--footer-text)}
+  .foot .brand .logo{height:22px}
+  .foot .tg{font-size:14px;color:var(--footer-muted);max-width:32ch}
+  .fine{font-family:var(--mono);font-size:12px;color:var(--footer-muted);margin-top:38px}
+  .foot-end{text-align:right}
+  .ack{font-size:13px;color:var(--footer-muted);max-width:34ch;margin-left:auto}
+  .ack a{color:var(--footer-text);text-decoration:underline;text-underline-offset:2px;transition:color .2s}
+  .ack a:hover{color:var(--accent)}
+  .foot-end .fine{margin-top:10px}
+  .fine a{text-decoration:underline;text-underline-offset:2px}
+  @media(max-width:560px){.foot-end{text-align:left}.ack{margin-left:0}}
+</style>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="wrap nav-in">
+    <a href="/" class="brand" aria-label="MIRA — home">
+      <svg class="logo" viewBox="0 0 96 24" role="img" aria-label="MIRA" xmlns="http://www.w3.org/2000/svg">
+        <title>MIRA</title>
+        <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <line x1="5" y1="6.5" x2="5" y2="17.5"/>
+          <line x1="5" y1="6.5" x2="17" y2="12"/>
+          <line x1="5" y1="17.5" x2="17" y2="12"/>
+        </g>
+        <g fill="currentColor">
+          <circle cx="5" cy="6.5" r="2.7"/>
+          <circle cx="5" cy="17.5" r="2.7"/>
+          <circle cx="17" cy="12" r="3.4"/>
+        </g>
+        <text x="29" y="17" fill="currentColor" font-size="17" font-weight="600" letter-spacing="0.4">MIRA</text>
+      </svg>
+    </a>
+    <div class="nav-right">
+      <div class="nav-links" id="nav-links">
+        <a href="/#what">What it is</a>
+        <a href="/#why">Why it matters</a>
+        <a href="/#who">Who's using it</a>
+        <a href="/blog/">Blog</a>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Toggle light / dark">
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a href="/#involved" class="nav-cta">Get involved</a>
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+        <svg class="ico-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<header class="page-head">
+  <div class="wrap">
+    <h1>Seminars</h1>
+    <p class="lede">A monthly online seminar for the MIRA community. Anyone can register.</p>
+    <p class="admin-bar" id="admin-bar" hidden><span>You are signed in as a library admin.</span><a href="#admin">Manage seminars</a></p>
+    <p class="admin-bar" id="admin-hint" hidden><span>To manage seminars, first sign in on the <a href="/library/">library page</a>, then return to this page.</span></p>
+  </div>
+</header>
+
+<main class="sem">
+  <div class="wrap">
+
+    <!-- Shown as it is when JavaScript is off; the script replaces it. -->
+    <div class="load-box" id="load-box">
+      <p class="load-msg" id="load-msg" role="status">Turn on JavaScript to see the sessions and register.</p>
+      <button class="btn btn-ghost btn-sm" type="button" id="retry" hidden>Try again</button>
+    </div>
+
+    <div id="content" hidden>
+      <section id="next-wrap" aria-label="Next session"></section>
+
+      <section class="block" id="later-block" aria-labelledby="later-h" hidden>
+        <h2 id="later-h">Later sessions</h2>
+        <ul class="list" id="later-list"></ul>
+      </section>
+
+      <section class="block" id="past-block" aria-labelledby="past-h" hidden>
+        <h2 id="past-h">Past seminars</h2>
+        <ul class="list" id="past-list"></ul>
+      </section>
+
+      <section class="block" id="speakers-block" aria-labelledby="speakers-h" hidden>
+        <h2 id="speakers-h">Speakers</h2>
+        <ul class="spk" id="speakers-list"></ul>
+      </section>
+    </div>
+
+    <!-- Library admins only -->
+    <section class="admin" id="admin" aria-labelledby="admin-h" hidden>
+      <h2 id="admin-h">Manage seminars</h2>
+      <p class="admin-note" id="admin-note"></p>
+      <div class="bar">
+        <div class="tabs" role="tablist" aria-label="Manage">
+          <button class="tab" type="button" role="tab" id="tab-sessions" aria-controls="panel-sessions" aria-selected="true">Sessions <span class="n" id="n-sessions"></span></button>
+          <button class="tab" type="button" role="tab" id="tab-speakers" aria-controls="panel-speakers" aria-selected="false" tabindex="-1">Speakers <span class="n" id="n-speakers"></span></button>
+        </div>
+        <button class="btn btn-primary btn-sm" type="button" id="add-session">Add a session</button>
+        <button class="btn btn-primary btn-sm" type="button" id="add-speaker" hidden>Add a speaker</button>
+      </div>
+      <p class="msg" id="admin-msg" role="status"></p>
+      <div role="tabpanel" id="panel-sessions" aria-labelledby="tab-sessions"><ul class="alist" id="a-sessions"></ul></div>
+      <div role="tabpanel" id="panel-speakers" aria-labelledby="tab-speakers" hidden><ul class="alist" id="a-speakers"></ul></div>
+    </section>
+
+  </div>
+</main>
+
+<!-- The register panel. The script moves it under the session being registered for. -->
+<template id="tpl-reg">
+  <div class="reg" id="reg" data-way="email">
+    <div class="reg-head">
+      <h3 id="reg-h">Register for this session</h3>
+      <button class="act" type="button" data-close>Close</button>
+    </div>
+    <div class="way-tabs" role="tablist" aria-label="How to register">
+      <button class="way-tab" type="button" role="tab" id="wt-email" data-way="email" aria-controls="f-email" aria-selected="true">With email</button>
+      <button class="way-tab" type="button" role="tab" id="wt-atproto" data-way="atproto" aria-controls="f-atproto" aria-selected="false" tabindex="-1">With ATProto</button>
+    </div>
+    <div class="ways" id="reg-ways">
+      <form class="way" id="f-email" novalidate>
+        <h4>With email</h4>
+        <p class="way-sub"><span class="tag">Private</span><span>Only the site’s admins see your details.</span></p>
+        <div class="hp" aria-hidden="true" inert><input type="text" name="trap" tabindex="-1" autocomplete="off" /></div>
+        <label class="field"><span>Name</span><input type="text" name="name" autocomplete="name" maxlength="120" /></label>
+        <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" maxlength="254" /><span class="hint">We send the calendar invite with the Meet link to this address.</span></label>
+        <p class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>Sessions are recorded and posted publicly on mira.science.</span></p>
+        <button class="btn btn-primary" type="submit">Register</button>
+        <p class="msg" role="status"></p>
+      </form>
+      <form class="way" id="f-atproto" novalidate>
+        <h4>With an ATProto RSVP</h4>
+        <p class="way-sub"><span class="tag tag-pub">Public</span><span>Your RSVP is saved on your own account, such as Bluesky, for event apps to display.</span></p>
+        <div class="hp" aria-hidden="true" inert><input type="text" name="trap" tabindex="-1" autocomplete="off" /></div>
+        <div data-on>
+          <label class="field"><span>Your handle</span><input type="text" name="handle" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you.bsky.social" maxlength="253" /></label>
+          <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" maxlength="254" /><span class="hint">We send the calendar invite with the Meet link to this address.</span></label>
+          <p class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>Sessions are recorded and posted publicly on mira.science.</span></p>
+          <button class="btn btn-primary" type="submit">Sign in and RSVP</button>
+          <p class="fine-print">You sign in on your account’s own server, which asks you to let this page add an RSVP.</p>
+        </div>
+        <p class="way-off" data-off hidden></p>
+        <p class="msg" role="status"></p>
+      </form>
+    </div>
+    <div class="done" id="reg-done" hidden tabindex="-1">
+      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.5 3 3 6-6.5"/></svg><span>You are registered</span></h4>
+      <p data-invite></p>
+      <p data-rsvp hidden></p>
+    </div>
+    <p class="reg-foot"><a href="/privacy/#seminars">How we keep registrations</a></p>
+  </div>
+</template>
+
+<!-- ADD OR EDIT A SESSION (admins) -->
+<dialog class="dlg" id="session-dlg" aria-labelledby="session-dlg-h">
+  <form id="session-form" novalidate>
+    <h2 id="session-dlg-h">Add a session</h2>
+    <div class="grid3">
+      <label class="field"><span>Date</span><input type="date" id="s-date" /></label>
+      <label class="field"><span>Starts</span><input type="time" id="s-start" step="300" /></label>
+      <label class="field"><span>Ends</span><input type="time" id="s-end" step="300" /></label>
+    </div>
+    <p class="field-note">Times are Eastern time (New York).</p>
+    <label class="field"><span>Title</span><input type="text" id="s-title" maxlength="200" /></label>
+    <label class="field"><span>Abstract <em>(optional)</em></span><textarea id="s-abstract" rows="5" maxlength="3000"></textarea></label>
+    <fieldset class="field">
+      <legend>Speakers <em>(in the order shown)</em></legend>
+      <ol class="picked" id="s-picked"></ol>
+      <div class="pick-add">
+        <label class="field"><span class="vh">Add a speaker</span><select id="s-pick"></select></label>
+        <button class="btn btn-ghost btn-sm" type="button" id="s-pick-add">Add</button>
+      </div>
+      <button class="act" type="button" id="s-new-open" style="margin-top:8px">New speaker</button>
+      <div class="new-spk" id="s-new" hidden>
+        <div class="grid2">
+          <label class="field"><span>Name</span><input type="text" id="sn-name" maxlength="120" /></label>
+          <label class="field"><span>Affiliation <em>(optional)</em></span><input type="text" id="sn-aff" maxlength="200" /></label>
+        </div>
+        <label class="field"><span>Link <em>(optional)</em></span><input type="url" id="sn-link" maxlength="500" placeholder="https://" /></label>
+        <div class="actions"><button class="btn btn-ghost btn-sm" type="button" id="sn-save">Add speaker</button><button class="act" type="button" id="sn-cancel">Cancel</button></div>
+        <p class="msg" id="sn-msg" role="status"></p>
+      </div>
+    </fieldset>
+    <div class="grid2">
+      <label class="field"><span>Status</span><select id="s-status"><option value="scheduled">Scheduled</option><option value="cancelled">Cancelled</option></select></label>
+      <label class="field"><span>Recording <em>(optional)</em></span><input type="url" id="s-recording" maxlength="500" placeholder="https://" /></label>
+    </div>
+    <p class="msg" id="session-msg" role="status"></p>
+    <div class="dlg-actions">
+      <button class="btn btn-ghost" type="button" data-cancel>Cancel</button>
+      <button class="btn btn-primary" type="submit" id="session-save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ADD OR EDIT A SPEAKER (admins) -->
+<dialog class="dlg" id="speaker-dlg" aria-labelledby="speaker-dlg-h">
+  <form id="speaker-form" novalidate>
+    <h2 id="speaker-dlg-h">Add a speaker</h2>
+    <label class="field"><span>Name</span><input type="text" id="p-name" maxlength="120" /></label>
+    <label class="field"><span>Affiliation <em>(optional)</em></span><input type="text" id="p-aff" maxlength="200" /></label>
+    <label class="field"><span>Link <em>(optional)</em></span><input type="url" id="p-link" maxlength="500" placeholder="https://" /></label>
+    <p class="msg" id="speaker-msg" role="status"></p>
+    <div class="dlg-actions">
+      <button class="btn btn-ghost" type="button" data-cancel>Cancel</button>
+      <button class="btn btn-primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- PUBLISH TO ATPROTO (admins) -->
+<dialog class="dlg" id="publish-dlg" aria-labelledby="publish-dlg-h">
+  <form id="publish-form" novalidate>
+    <h2 id="publish-dlg-h">Publish to ATProto</h2>
+    <p class="dlg-lead" id="publish-lead"></p>
+    <label class="field"><span>MIRA’s ATProto handle</span><input type="text" id="pub-handle" autocapitalize="none" spellcheck="false" maxlength="253" /></label>
+    <p class="field-note">You sign in on that account’s server. The page writes the event record, then signs out. It never holds the Meet link.</p>
+    <p class="msg" id="publish-msg" role="status"></p>
+    <div class="dlg-actions">
+      <button class="btn btn-ghost" type="button" data-cancel>Cancel</button>
+      <button class="btn btn-primary" type="submit">Sign in and publish</button>
+    </div>
+  </form>
+</dialog>
+
+<template id="tpl-play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg></template>
+<template id="tpl-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 15 6-6 6 6"/></svg></template>
+<template id="tpl-down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></template>
+<template id="tpl-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></template>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 96 24" role="img" aria-label="MIRA" xmlns="http://www.w3.org/2000/svg">
+          <title>MIRA</title>
+          <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <line x1="5" y1="6.5" x2="5" y2="17.5"/>
+            <line x1="5" y1="6.5" x2="17" y2="12"/>
+            <line x1="5" y1="17.5" x2="17" y2="12"/>
+          </g>
+          <g fill="currentColor">
+            <circle cx="5" cy="6.5" r="2.7"/>
+            <circle cx="5" cy="17.5" r="2.7"/>
+            <circle cx="17" cy="12" r="3.4"/>
+          </g>
+          <text x="29" y="17" fill="currentColor" font-size="17" font-weight="600" letter-spacing="0.4">MIRA</text>
+        </svg>
+      </div>
+      <p class="tg">Modular Interoperable Research Attribution. An open architecture for collaborative research communication.</p>
+    </div>
+    <div class="foot-end">
+      <p class="ack">With thanks to <a href="https://elifepathways.org" target="_blank" rel="noopener">eLife Pathways</a> for their review</p>
+      <p class="fine">© 2026 MIRA · <a href="/privacy/">Privacy</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const nav=document.getElementById('nav');
+  addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>8),{passive:true});
+
+  /* phone menu */
+  (function(){
+    const btn=document.getElementById('menu-toggle');
+    const links=document.getElementById('nav-links');
+    function set(open){
+      nav.classList.toggle('open',open);
+      btn.setAttribute('aria-expanded',String(open));
+      btn.setAttribute('aria-label',open?'Close menu':'Open menu');
+    }
+    btn.addEventListener('click',()=>set(!nav.classList.contains('open')));
+    links.addEventListener('click',e=>{if(e.target.closest('a'))set(false);});
+    addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){set(false);btn.focus();}});
+    matchMedia('(min-width:761px)').addEventListener('change',e=>{if(e.matches)set(false);});
+  })();
+
+  /* theme toggle */
+  (function(){
+    const root=document.documentElement;
+    const btn=document.getElementById('theme-toggle');
+    function sync(){
+      const dark=root.getAttribute('data-theme')==='dark';
+      btn.setAttribute('aria-pressed',String(dark));
+      btn.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');
+    }
+    sync();
+    btn.addEventListener('click',()=>{
+      const next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+      root.setAttribute('data-theme',next);
+      try{localStorage.setItem('mira-theme',next);}catch(e){}
+      sync();
+    });
+  })();
+</script>
+<script>
+/* SEMINARS
+   Sessions and speakers live in the MIRA Supabase project. The key below is the project's publishable key, meant for
+   browsers. Visitors read three public tables (sessions, speakers, and who spoke when); registrations go through the
+   seminar-register function, and admin changes through seminar-admin (see supabase/migrations/*_seminars.sql). The
+   Meet link is never read here. Everything that comes from the database or an ATProto server goes on the page as plain
+   text (textContent), never as HTML, and a link is shown only when it starts with https://. */
+(function(){
+  'use strict';
+  const API='https://vcdkoqpvurrdheyxeduu.supabase.co';
+  const KEY='sb_publishable_fYOCFVHuLxgQhh3YAOMTXA_HjA-0yjM';
+  const LIBRARY_SESSION='sb-vcdkoqpvurrdheyxeduu-auth-token';  // the library's sign-in, kept by supabase-js
+  const ATPROTO={plc:'https://plc.directory',handles:'https://public.api.bsky.app'};
+  const SITE='https://mira.science/seminars/';
+  const TZ='America/New_York';
+  const EVENT='community.lexicon.calendar.event';
+  const RSVP='community.lexicon.calendar.rsvp';
+  const GOING='community.lexicon.calendar.rsvp#going';
+  // What the page asks an account's server for: only adding RSVPs (or event records, for MIRA's account), with the
+  // broader transition:generic for a server that does not know granular scopes yet. The client metadata lists all.
+  const SCOPE_RSVP='atproto repo:'+RSVP+'?action=create';
+  const SCOPE_EVENT='atproto repo:'+EVENT+'?action=create&action=update';
+  const SCOPE_FALLBACK='atproto transition:generic';
+  const SCOPE_ALL='atproto repo:'+RSVP+'?action=create repo:'+EVENT+'?action=create&action=update transition:generic';
+  const GENERIC='Something went wrong. Try again in a minute.';
+  const FAILED='The sessions could not be loaded. Try again in a minute.';
+  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const HANDLE=/^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
+  const EMAIL=/^[^@\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+@[^@\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+\.[^@\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+$/;
+  const LINK=/^https:\/\/[^\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+$/;
+  const PENDING='mira-seminars-pending';  // sessionStorage: what to finish after an ATProto sign-in
+  const PUB_HANDLE='mira-seminars-publisher';  // localStorage: the handle an admin last published with
+
+  const $=id=>document.getElementById(id);
+  function el(tag,attrs,...kids){
+    const n=document.createElement(tag);
+    for(const [k,v] of Object.entries(attrs||{})){
+      if(v==null||v===false)continue;
+      if(k==='class')n.className=v;
+      else n.setAttribute(k,v===true?'':String(v));
+    }
+    for(const kid of kids.flat()){if(kid!=null&&kid!==false&&kid!=='')n.append(kid);}
+    return n;
+  }
+  const str=v=>typeof v==='string'?v:(v==null?'':String(v));
+  function say(target,text,kind){const m=typeof target==='string'?$(target):target;m.textContent=text||'';m.classList.remove('err','ok');if(kind)m.classList.add(kind);}
+  const icon=name=>$('tpl-'+name).content.firstElementChild.cloneNode(true);
+  const safeLink=u=>LINK.test(str(u))&&str(u).length<=500?str(u):null;
+  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function readSession(key){try{return JSON.parse(sessionStorage.getItem(key));}catch(_){return null;}}
+  function writeSession(key,v){try{v==null?sessionStorage.removeItem(key):sessionStorage.setItem(key,JSON.stringify(v));}catch(_){}}
+
+  /* ---------- dates and times ---------- */
+
+  function parts(d,tz,opts){
+    const o={};
+    for(const p of new Intl.DateTimeFormat('en-GB',{timeZone:tz,...opts}).formatToParts(d))o[p.type]=p.value;
+    return o;
+  }
+  // "Friday 22 January 2027", in Eastern time.
+  function longDate(d,tz){const p=parts(d,tz||TZ,{weekday:'long',day:'numeric',month:'long',year:'numeric'});return p.weekday+' '+p.day+' '+p.month+' '+p.year;}
+  function shortDate(d){const p=parts(d,TZ,{day:'numeric',month:'long',year:'numeric'});return p.day+' '+p.month+' '+p.year;}
+  const timeFmt=tz=>new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZone:tz});
+  function range(a,b,tz){const f=timeFmt(tz);return f.formatRange?f.formatRange(a,b):f.format(a)+' – '+f.format(b);}
+  const LOCAL_TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||TZ;}catch(_){return TZ;}})();
+  function sameOffset(d){
+    const a=parts(d,TZ,{hour:'2-digit',minute:'2-digit',day:'numeric',hourCycle:'h23'}),b=parts(d,LOCAL_TZ,{hour:'2-digit',minute:'2-digit',day:'numeric',hourCycle:'h23'});
+    return a.hour===b.hour&&a.minute===b.minute&&a.day===b.day;
+  }
+  const place=tz=>tz.split('/').pop().replace(/_/g,' ');
+  // The visitor's own time, when it differs from Eastern: "6:00 – 7:00 PM in Paris", with the weekday when the day
+  // differs too.
+  function localLine(s,e){
+    if(sameOffset(s))return null;
+    const dayE=parts(s,TZ,{day:'numeric'}).day,dayL=parts(s,LOCAL_TZ,{day:'numeric'}).day;
+    const wd=dayE!==dayL?parts(s,LOCAL_TZ,{weekday:'long'}).weekday+' ':'';
+    return wd+range(s,e,LOCAL_TZ)+' in '+place(LOCAL_TZ);
+  }
+  // An Eastern date and time typed by an admin, as an instant.
+  function offsetAt(t,tz){
+    const p=parts(new Date(t),tz,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+    return Date.UTC(+p.year,+p.month-1,+p.day,(+p.hour)%24,+p.minute,+p.second)-t;
+  }
+  function easternToIso(date,time){
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(date),n=/^(\d{2}):(\d{2})$/.exec(time);
+    if(!m||!n)return null;
+    const wall=Date.UTC(+m[1],+m[2]-1,+m[3],+n[1],+n[2]);
+    let t=wall-offsetAt(wall,TZ);
+    t=wall-offsetAt(t,TZ);
+    return new Date(t).toISOString();
+  }
+  function isoToEastern(iso){
+    const p=parts(new Date(iso),TZ,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    return {date:p.year+'-'+p.month+'-'+p.day,time:(p.hour==='24'?'00':p.hour)+':'+p.minute};
+  }
+
+  /* ---------- the database and the functions ---------- */
+
+  function adminToken(){
+    try{
+      const s=JSON.parse(localStorage.getItem(LIBRARY_SESSION));
+      if(s&&typeof s.access_token==='string'&&Number(s.expires_at)*1000>Date.now()+60000)return s.access_token;
+    }catch(_){}
+    return null;
+  }
+  const TIMEOUT=15000;
+  async function request(url,opts){
+    const ctl=new AbortController();
+    const timer=setTimeout(()=>ctl.abort(),opts.timeout||TIMEOUT);
+    let res,data=null;
+    try{
+      res=await fetch(url,{...opts,credentials:'omit',cache:'no-store',signal:ctl.signal});
+      try{data=await res.json();}catch(_){}
+    }catch(_){throw new Error(GENERIC);}
+    finally{clearTimeout(timer);}
+    return {res,data};
+  }
+  async function read(path,admin){
+    const token=admin?adminToken():null;
+    const {res,data}=await request(API+'/rest/v1/'+path,{headers:{apikey:KEY,Authorization:'Bearer '+(token||KEY),Accept:'application/json'}});
+    if(!res.ok||!Array.isArray(data))throw new Error(FAILED);
+    return data;
+  }
+  // A function's refusals are written for people ({error}); anything else gets the generic message.
+  async function callFn(name,body,admin){
+    const token=admin?adminToken():null;
+    const {res,data}=await request(API+'/functions/v1/'+name,{method:'POST',timeout:30000,
+      headers:{apikey:KEY,Authorization:'Bearer '+(token||KEY),'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!res.ok){
+      const err=new Error(data&&typeof data.error==='string'&&data.error&&res.status<500?data.error:GENERIC);
+      err.status=res.status;throw err;
+    }
+    return data||{};
+  }
+
+  /* ---------- the data ---------- */
+
+  const state={sessions:[],speakers:new Map(),bySession:new Map(),isAdmin:false,calendar:'off',regs:[],openReg:null,flags:{}};
+
+  function tidy(rows){
+    return rows.filter(r=>r&&UUID.test(str(r.id))&&!isNaN(Date.parse(r.starts_at))&&!isNaN(Date.parse(r.ends_at))).map(r=>({
+      id:r.id,start:new Date(r.starts_at),end:new Date(r.ends_at),title:str(r.title),abstract:str(r.abstract),
+      status:r.status==='cancelled'?'cancelled':'scheduled',recording:safeLink(r.recording_url),
+      atUri:str(r.atproto_uri)||null,atCid:str(r.atproto_cid)||null,
+      publishedAt:r.atproto_published_at?new Date(r.atproto_published_at):null,
+      createdAt:str(r.created_at),updatedAt:r.updated_at?new Date(r.updated_at):null,
+    }));
+  }
+  async function load(){
+    const [sessions,speakers,links]=await Promise.all([
+      read('seminar_sessions?select=id,starts_at,ends_at,title,abstract,status,recording_url,atproto_uri,atproto_cid,atproto_published_at,created_at,updated_at&order=starts_at.asc'),
+      read('seminar_speakers?select=id,name,affiliation,link&order=name.asc'),
+      read('seminar_session_speakers?select=session_id,speaker_id,sort_order&order=sort_order.asc'),
+    ]);
+    state.sessions=tidy(sessions);
+    state.speakers=new Map(speakers.filter(p=>p&&UUID.test(str(p.id))).map(p=>[p.id,{id:p.id,name:str(p.name),affiliation:str(p.affiliation),link:safeLink(p.link)}]));
+    state.bySession=new Map();
+    for(const l of links){
+      const p=state.speakers.get(l.speaker_id);
+      if(!p)continue;
+      if(!state.bySession.has(l.session_id))state.bySession.set(l.session_id,[]);
+      state.bySession.get(l.session_id).push(p);
+    }
+  }
+  const speakersOf=s=>state.bySession.get(s.id)||[];
+  const now=()=>Date.now();
+  const upcoming=()=>state.sessions.filter(s=>s.end.getTime()>now());
+  const nextSession=()=>upcoming().find(s=>s.status==='scheduled')||null;
+  const pastSessions=()=>state.sessions.filter(s=>s.end.getTime()<=now()&&s.status==='scheduled').sort((a,b)=>b.start-a.start);
+
+  /* ---------- drawing the public page ---------- */
+
+  function personEl(p,tag){
+    const name=p.link?el('a',{class:'pn',href:p.link,rel:'noopener',target:'_blank'},p.name):el('span',{class:'pn'},p.name);
+    return el(tag||'li',{class:'person'},name,p.affiliation?el('span',{class:'pa'},p.affiliation):null);
+  }
+  function namesLine(s){return speakersOf(s).map(p=>p.affiliation?p.name+' ('+p.affiliation+')':p.name).join(', ');}
+
+  function drawNext(){
+    const wrap=$('next-wrap');
+    wrap.replaceChildren();
+    const s=nextSession();
+    if(!s){
+      wrap.append(el('div',{class:'none-yet'},el('p',{},'The next session will be announced on this page.')));
+      return;
+    }
+    const d=parts(s.start,TZ,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    const local=localLine(s.start,s.end);
+    const abstract=s.abstract?el('p',{class:'abstract',id:'next-abstract'},s.abstract):null;
+    const more=el('button',{class:'act more',type:'button','aria-controls':'next-abstract','aria-expanded':'false',hidden:true},'Read more');
+    const reg=el('button',{class:'btn btn-primary btn-lg',type:'button','aria-expanded':'false','data-reg':true},'Register');
+    const box=el('article',{class:'next',id:'session-'+s.id,'aria-labelledby':'next-title'},
+      el('div',{class:'when'},
+        el('span',{class:'when-tag'},'Next session'),
+        el('span',{class:'when-day'},d.day),
+        el('span',{class:'when-month'},d.month+' '+d.year),
+        el('span',{class:'when-wd'},d.weekday)),
+      el('div',{class:'next-body'},
+        el('h2',{class:'next-title',id:'next-title'},s.title),
+        el('p',{class:'times'},range(s.start,s.end,TZ)+' Eastern time',local?el('span',{class:'local'},local):null),
+        speakersOf(s).length?el('ul',{class:'people','aria-label':'Speakers'},speakersOf(s).map(p=>personEl(p))):null,
+        abstract,abstract?more:null,
+        el('div',{class:'cta'},reg,el('span',{class:'cta-note'},'Online on Google Meet'))));
+    wrap.append(box);
+    if(abstract){
+      abstract.classList.add('clamped');
+      requestAnimationFrame(()=>{
+        if(abstract.scrollHeight>abstract.clientHeight+2)more.hidden=false;
+        else abstract.classList.remove('clamped');
+      });
+      more.addEventListener('click',()=>{
+        const open=abstract.classList.toggle('clamped')===false;
+        more.setAttribute('aria-expanded',String(open));
+        more.textContent=open?'Show less':'Read more';
+      });
+    }
+    reg.addEventListener('click',()=>toggleReg(s,box,reg));
+  }
+
+  function drawLater(){
+    const next=nextSession();
+    const later=upcoming().filter(s=>s!==next);
+    $('later-block').hidden=!later.length;
+    $('later-list').replaceChildren(...later.map(s=>{
+      const cancelled=s.status==='cancelled';
+      const btn=cancelled?null:el('button',{class:'btn btn-ghost btn-sm',type:'button','aria-expanded':'false','data-reg':true},'Register');
+      const row=el('li',{class:'row',id:'session-'+s.id},
+        el('span',{class:'row-date'},shortDate(s.start)),
+        el('div',{class:'row-main'},
+          el('span',{class:'row-title'},s.title,cancelled?el('span',{class:'label label-warn'},'Cancelled'):null),
+          el('p',{class:'row-sub'},[range(s.start,s.end,TZ)+' Eastern',namesLine(s)].filter(Boolean).join(' · '))),
+        el('span',{class:'row-end'},btn));
+      if(btn)btn.addEventListener('click',()=>toggleReg(s,row,btn));
+      return row;
+    }));
+  }
+
+  function drawPast(){
+    const past=pastSessions();
+    $('past-block').hidden=!past.length;
+    $('past-list').replaceChildren(...past.map(s=>{
+      const rec=s.recording
+        ?el('a',{class:'rec',href:s.recording,rel:'noopener',target:'_blank'},icon('play'),'Watch the recording',el('span',{class:'vh'},': '+s.title))
+        :el('span',{class:'rec-none'},'Recording to come');
+      return el('li',{class:'row',id:'session-'+s.id},
+        el('span',{class:'row-date'},shortDate(s.start)),
+        el('div',{class:'row-main'},el('span',{class:'row-title'},s.title),namesLine(s)?el('p',{class:'row-sub'},namesLine(s)):null),
+        el('span',{class:'row-end'},rec));
+    }));
+  }
+
+  // Everyone who has spoken, once each, most recent first, with their sessions.
+  function drawSpeakers(){
+    const seen=new Map();
+    for(const s of pastSessions()){
+      for(const p of speakersOf(s)){
+        if(!seen.has(p.id))seen.set(p.id,{p,sessions:[]});
+        seen.get(p.id).sessions.push(s);
+      }
+    }
+    $('speakers-block').hidden=!seen.size;
+    $('speakers-list').replaceChildren(...[...seen.values()].map(({p,sessions})=>{
+      const li=personEl(p);
+      const ps=el('span',{class:'ps'},'Spoke on ');
+      sessions.forEach((s,i)=>{if(i)ps.append(i===sessions.length-1?' and ':', ');ps.append(el('a',{href:'#session-'+s.id},shortDate(s.start)));});
+      li.append(ps);
+      return li;
+    }));
+  }
+
+  function drawAll(){
+    closeReg(false);
+    drawNext();drawLater();drawPast();drawSpeakers();
+    if(state.isAdmin)drawAdmin();
+  }
+
+  /* ---------- registering ---------- */
+
+  function oauthClient(){
+    if(location.origin==='https://mira.science')return {clientId:'https://mira.science/seminars/oauth-client-metadata.json',redirectUri:'https://mira.science/seminars/'};
+    if(location.hostname==='127.0.0.1'){
+      // A loopback client, for local work: ATProto servers accept http://localhost as a client id with the
+      // redirect address at 127.0.0.1.
+      const redirectUri=location.origin+'/seminars/';
+      return {clientId:'http://localhost?redirect_uri='+encodeURIComponent(redirectUri)+'&scope='+encodeURIComponent(SCOPE_ALL),redirectUri};
+    }
+    return null;
+  }
+  let atprotoMod=null;
+  async function atproto(){
+    if(!atprotoMod){
+      const client=oauthClient();
+      if(!client)throw new Error('ATProto sign-in works only on mira.science.');
+      atprotoMod=await import('./atproto.js');
+      atprotoMod.configure({...client,plc:ATPROTO.plc,handles:ATPROTO.handles});
+    }
+    return atprotoMod;
+  }
+
+  function closeReg(focusBack){
+    const r=state.openReg;
+    if(!r)return;
+    r.panel.remove();
+    r.button.setAttribute('aria-expanded','false');
+    r.button.hidden=false;
+    if(r.note)r.note.hidden=false;
+    state.openReg=null;
+    if(focusBack)r.button.focus();
+  }
+  function toggleReg(s,host,button){
+    if(state.openReg&&state.openReg.session===s){closeReg(true);return;}
+    closeReg(false);
+    const panel=$('tpl-reg').content.firstElementChild.cloneNode(true);
+    panel.id='reg';
+    host.append(panel);
+    button.setAttribute('aria-expanded','true');
+    button.setAttribute('aria-controls','reg');
+    // While the panel is open its own buttons are the actions, so the button that opened it steps aside.
+    button.hidden=true;
+    const note=button.parentElement.querySelector('.cta-note');
+    if(note)note.hidden=true;
+    state.openReg={session:s,panel,button,note};
+    wireReg(s,panel);
+    panel.querySelector('[data-close]').addEventListener('click',()=>closeReg(true));
+    panel.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'nearest'});
+    panel.querySelector('#f-email input[name="name"]').focus({preventScroll:true});
+  }
+  function invalid(input,on){if(on)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');}
+  function checkEmail(input){
+    const v=input.value.trim();
+    if(!v)return 'Give your email address.';
+    if(v.length>254||!EMAIL.test(v))return 'That does not look like an email address.';
+    return null;
+  }
+  function busy(form,on){for(const b of form.querySelectorAll('button[type="submit"]'))b.disabled=on;}
+
+  function wireReg(s,panel){
+    const fe=panel.querySelector('#f-email'),fa=panel.querySelector('#f-atproto');
+    const msgE=fe.querySelector('.msg'),msgA=fa.querySelector('.msg');
+    const tabs=[...panel.querySelectorAll('.way-tab')];
+    const pick=(way,focus)=>{
+      panel.dataset.way=way;
+      for(const t of tabs){const on=t.dataset.way===way;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;if(on&&focus)t.focus();}
+    };
+    panel.pickWay=pick;
+    for(const t of tabs){
+      t.addEventListener('click',()=>pick(t.dataset.way));
+      t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft')pick(t.dataset.way==='email'?'atproto':'email',true);});
+    }
+    // The ATProto choice needs the session's event record and a page address the sign-in accepts.
+    const off=!s.atUri?'This session is not on ATProto yet. Register with email for now.':!oauthClient()?'ATProto sign-in works only on mira.science.':null;
+    if(off){fa.querySelector('[data-on]').hidden=true;const o=fa.querySelector('[data-off]');o.hidden=false;o.textContent=off;}
+
+    fe.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const name=fe.elements.name,email=fe.elements.email;
+      let problem=null;
+      invalid(name,false);invalid(email,false);
+      if(!name.value.trim()){problem='Give your name.';invalid(name,true);}
+      else if(name.value.trim().length>120){problem='Your name can be at most 120 characters.';invalid(name,true);}
+      else{const p=checkEmail(email);if(p){problem=p;invalid(email,true);}}
+      if(problem){say(msgE,problem,'err');fe.querySelector('[aria-invalid="true"]').focus();return;}
+      busy(fe,true);say(msgE,'Registering…');
+      try{
+        const r=await callFn('seminar-register',{session_id:s.id,way:'email',name:name.value.trim(),email:email.value.trim(),trap:fe.elements.trap.value});
+        showDone(panel,email.value.trim(),r.invited,null);
+      }catch(err){say(msgE,err.message,'err');}
+      finally{busy(fe,false);}
+    });
+
+    fa.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(off)return;
+      const handle=fa.elements.handle,email=fa.elements.email;
+      const h=handle.value.trim().replace(/^@/,'').toLowerCase();
+      let problem=null;
+      invalid(handle,false);invalid(email,false);
+      if(!h){problem='Give your handle, such as you.bsky.social.';invalid(handle,true);}
+      else if(h.length>253||!HANDLE.test(h)){problem='That does not look like a handle. A handle looks like you.bsky.social.';invalid(handle,true);}
+      else{const p=checkEmail(email);if(p){problem=p;invalid(email,true);}}
+      if(problem){say(msgA,problem,'err');fa.querySelector('[aria-invalid="true"]').focus();return;}
+      if(fa.elements.trap.value){say(msgA,'This could not be saved.','err');return;}
+      busy(fa,true);say(msgA,'Finding your account…');
+      try{
+        const at=await atproto();
+        writeSession(PENDING,{kind:'rsvp',session:s.id,email:email.value.trim(),handle:h,at:Date.now()});
+        const url=await at.signInUrl(h,[SCOPE_RSVP,SCOPE_FALLBACK],{kind:'rsvp',session:s.id});
+        say(msgA,'Taking you to your account’s server…');
+        await new Promise(r=>setTimeout(r,200));  // let the browser store the sign-in's state
+        location.assign(url);
+      }catch(err){
+        writeSession(PENDING,null);
+        busy(fa,false);
+        say(msgA,atMessage(err),'err');
+      }
+    });
+  }
+  function atMessage(err){
+    const m=str(err&&err.message);
+    if(err&&err.code==='access_denied')return 'The sign-in was cancelled. Nothing was saved.';
+    if(/resolve|not found|could not|handle/i.test(m)&&!/server answered/i.test(m))return 'That handle could not be found. Check it and try again.';
+    return m&&m.length<160?m:GENERIC;
+  }
+  function showDone(panel,email,invited,handle){
+    panel.querySelector('#reg-ways').hidden=true;
+    panel.querySelector('.way-tabs').hidden=true;
+    panel.querySelector('#reg-h').textContent='Registered';
+    const done=panel.querySelector('#reg-done');
+    done.hidden=false;
+    done.querySelector('[data-invite]').textContent=invited
+      ?'The calendar invite with the Meet link is on its way to '+email+'.'
+      :'The calendar invite with the Meet link will reach '+email+' before the session.';
+    const r=done.querySelector('[data-rsvp]');
+    if(handle){r.hidden=false;r.textContent='Your RSVP is on your account, @'+handle+'.';}
+    done.focus();
+  }
+
+  // After the visitor's account server sends them back: write the RSVP (or reuse one already there), sign out, and
+  // register. The email address waited in this tab's sessionStorage.
+  async function finishRsvp(signedIn,pending){
+    const s=state.sessions.find(x=>x.id===pending.session);
+    const host=s&&(s===nextSession()?document.querySelector('.next'):$('session-'+s.id));
+    const button=host&&host.querySelector('button[data-reg]');
+    if(!s||!host||!button){await atprotoMod.signOut(signedIn);throw new Error('That session is not on the page any more.');}
+    toggleReg(s,host,button);
+    const panel=state.openReg.panel,fa=panel.querySelector('#f-atproto'),msg=fa.querySelector('.msg');
+    panel.pickWay('atproto');
+    fa.elements.handle.value=pending.handle||'';fa.elements.email.value=pending.email||'';
+    busy(fa,true);say(msg,'Saving your RSVP…');
+    try{
+      const subject={uri:s.atUri,cid:s.atCid};
+      let uri=null;
+      try{
+        const q=new URLSearchParams({repo:signedIn.did,collection:RSVP,limit:'100'});
+        const {res,data}=await request(signedIn.pds.replace(/\/+$/,'')+'/xrpc/com.atproto.repo.listRecords?'+q,{headers:{Accept:'application/json'}});
+        const mine=res.ok&&data&&Array.isArray(data.records)?data.records.find(r=>r&&r.value&&r.value.subject&&r.value.subject.uri===s.atUri):null;
+        if(mine&&mine.value.status===GOING)uri=str(mine.uri);
+        else if(mine)uri=str((await atprotoMod.putRecord(signedIn,RSVP,{$type:RSVP,subject,status:GOING},str(mine.uri).split('/').pop())).uri);
+      }catch(_){uri=null;}
+      if(!uri)uri=str((await atprotoMod.putRecord(signedIn,RSVP,{$type:RSVP,subject,status:GOING})).uri);
+      await atprotoMod.signOut(signedIn);
+      say(msg,'Registering…');
+      const r=await callFn('seminar-register',{session_id:s.id,way:'atproto',email:pending.email,did:signedIn.did,handle:pending.handle,rsvp_uri:uri,trap:''});
+      showDone(panel,pending.email,r.invited,pending.handle);
+    }catch(err){
+      await atprotoMod.signOut(signedIn).catch(()=>{});
+      say(msg,err.message||GENERIC,'err');
+    }finally{busy(fa,false);}
+  }
+
+  /* ---------- admins ---------- */
+
+  async function checkAdmin(){
+    if(!adminToken()){$('admin-hint').hidden=location.hash!=='#admin';return;}
+    try{
+      const r=await callFn('seminar-admin',{action:'check'},true);
+      state.isAdmin=r.admin===true;state.calendar=str(r.calendar)||'off';
+    }catch(_){state.isAdmin=false;}
+    $('admin-bar').hidden=!state.isAdmin;
+    $('admin').hidden=!state.isAdmin;
+    if(state.isAdmin){await loadRegs();drawAdmin();}
+  }
+  async function loadRegs(){
+    try{state.regs=await read('seminar_registrations?select=id,session_id,name,email,way,handle,rsvp_uri,invited_at,created_at&order=created_at.asc',true);}
+    catch(_){state.regs=[];say('admin-msg','The registrations could not be loaded.','err');}
+  }
+  const regsOf=s=>state.regs.filter(r=>r.session_id===s.id);
+
+  function selectTab(which){
+    const sp=which==='speakers';
+    $('tab-sessions').setAttribute('aria-selected',String(!sp));$('tab-sessions').tabIndex=sp?-1:0;
+    $('tab-speakers').setAttribute('aria-selected',String(sp));$('tab-speakers').tabIndex=sp?0:-1;
+    $('panel-sessions').hidden=sp;$('panel-speakers').hidden=!sp;
+    $('add-session').hidden=sp;$('add-speaker').hidden=!sp;
+  }
+
+  function drawAdmin(){
+    $('admin-note').textContent=state.calendar==='off'
+      ?'Google Calendar is not connected yet, so add each registrant to the session’s calendar invite by hand. “Copy emails” copies their addresses.'
+      :state.calendar==='stub'?'The calendar step runs as a local stand-in and calls no Google service.':'';
+    // Coming sessions first, soonest at the top, then past ones, newest first.
+    const all=[...upcoming().sort((a,b)=>a.start-b.start),...state.sessions.filter(s=>s.end.getTime()<=now()).sort((a,b)=>b.start-a.start)];
+    $('n-sessions').textContent=all.length;
+    $('n-speakers').textContent=state.speakers.size;
+    $('a-sessions').replaceChildren(...(all.length?all.map(adminSessionRow):[el('li',{class:'empty-line'},'No sessions yet.')]));
+    const used=new Map();
+    for(const [sid,list] of state.bySession)for(const p of list)used.set(p.id,(used.get(p.id)||0)+1);
+    const people=[...state.speakers.values()];
+    $('a-speakers').replaceChildren(...(people.length?people.map(p=>{
+      const msg=el('p',{class:'msg',role:'status'});
+      const edit=el('button',{class:'act',type:'button'},'Edit'),del=el('button',{class:'act act-danger',type:'button'},'Delete');
+      edit.addEventListener('click',()=>openSpeaker(p));
+      del.addEventListener('click',async()=>{
+        if(!confirm('Delete '+p.name+' from the speakers?'))return;
+        try{await callFn('seminar-admin',{action:'delete-speaker',id:p.id},true);await refresh();say('admin-msg','Deleted.','ok');}
+        catch(err){say(msg,err.message,'err');}
+      });
+      const n=used.get(p.id)||0;
+      return el('li',{class:'arow'},el('div',{class:'arow-top'},
+        el('div',{class:'arow-main'},el('div',{class:'arow-title'},p.name),
+          el('div',{class:'arow-sub'},[p.affiliation,p.link,n===1?'1 session':n+' sessions'].filter(Boolean).join(' · '))),
+        el('div',{class:'arow-acts'},edit,n?null:del)),msg);
+    }):[el('li',{class:'empty-line'},'No speakers yet.')]));
+  }
+
+  function adminSessionRow(s){
+    const regs=regsOf(s);
+    const msg=el('p',{class:'msg',role:'status'});
+    const stale=s.atUri&&s.publishedAt&&s.updatedAt&&s.updatedAt>s.publishedAt;
+    const at=s.atUri?(stale?el('span',{class:'label label-warn'},'Changed since publishing'):el('span',{class:'label label-ok'},'On ATProto')):el('span',{class:'label'},'Not on ATProto');
+    const edit=el('button',{class:'act',type:'button'},'Edit');
+    const regBtn=el('button',{class:'act',type:'button','aria-expanded':'false'},'Registrations ('+regs.length+')');
+    const pub=el('button',{class:'act',type:'button'},s.atUri?'Update on ATProto':'Publish to ATProto');
+    const del=regs.length?null:el('button',{class:'act act-danger',type:'button'},'Delete');
+    const box=el('div',{class:'regs',hidden:true});
+    edit.addEventListener('click',()=>openSession(s));
+    pub.addEventListener('click',()=>openPublish(s));
+    regBtn.addEventListener('click',()=>{
+      const open=box.hidden;
+      box.hidden=!open;regBtn.setAttribute('aria-expanded',String(open));
+      if(open)drawRegs(s,box);
+    });
+    if(del)del.addEventListener('click',async()=>{
+      if(!confirm('Delete the session “'+s.title+'”?'))return;
+      try{await callFn('seminar-admin',{action:'delete-session',id:s.id},true);await refresh();say('admin-msg','Deleted.','ok');}
+      catch(err){say(msg,err.message,'err');}
+    });
+    const when=longDate(s.start)+', '+range(s.start,s.end,TZ)+' Eastern';
+    return el('li',{class:'arow',id:'admin-'+s.id},
+      el('div',{class:'arow-top'},
+        el('div',{class:'arow-main'},
+          el('div',{class:'arow-title'},s.title,s.status==='cancelled'?el('span',{class:'label label-warn'},'Cancelled'):null,at),
+          el('div',{class:'arow-sub'},[when,namesLine(s)].filter(Boolean).join(' · '))),
+        el('div',{class:'arow-acts'},edit,regBtn,pub,del)),
+      msg,box);
+  }
+
+  function drawRegs(s,box){
+    const regs=regsOf(s);
+    if(!regs.length){box.replaceChildren(el('p',{class:'empty-line',style:'padding:0'},'Nobody has registered yet.'));return;}
+    const copy=el('button',{class:'btn btn-ghost btn-sm',type:'button'},'Copy emails');
+    const note=el('span',{},regs.length===1?'1 registration':regs.length+' registrations');
+    copy.addEventListener('click',async()=>{
+      const text=regs.map(r=>str(r.email)).join(', ');
+      try{await navigator.clipboard.writeText(text);copy.textContent='Copied';}catch(_){prompt('Copy these addresses:',text);}
+      setTimeout(()=>{copy.textContent='Copy emails';},2000);
+    });
+    const tbody=el('tbody',{},regs.map(r=>{
+      const del=el('button',{class:'act act-danger',type:'button'},'Delete');
+      del.addEventListener('click',async()=>{
+        if(!confirm('Delete the registration of '+str(r.email)+'?'))return;
+        try{await callFn('seminar-admin',{action:'delete-registration',id:r.id},true);await loadRegs();drawAdmin();
+          const row=$('admin-'+s.id);if(row){const b=row.querySelector('[aria-expanded]');b.click();}}
+        catch(err){alert(err.message);}
+      });
+      const who=r.way==='atproto'?(r.handle?'@'+str(r.handle):'ATProto account'):str(r.name);
+      return el('tr',{},el('td',{},who),el('td',{},str(r.email)),el('td',{},r.way==='atproto'?'ATProto RSVP':'Email'),
+        el('td',{},r.created_at?shortDate(new Date(r.created_at)):''),el('td',{},r.invited_at?'Invited':'Not invited yet'),el('td',{},del));
+    }));
+    box.replaceChildren(el('div',{class:'regs-top'},note,copy),
+      el('table',{class:'rtable'},el('thead',{},el('tr',{},['Who','Email','How','Registered','Calendar',''].map(h=>el('th',{scope:'col'},h)))),tbody));
+  }
+
+  // The session form.
+  let editing=null,picked=[];
+  function drawPicked(){
+    const ol=$('s-picked');
+    ol.replaceChildren(...picked.map((id,i)=>{
+      const p=state.speakers.get(id);
+      const up=el('button',{class:'icon-btn',type:'button','aria-label':'Move '+(p?p.name:'')+' up',disabled:i===0},icon('up'));
+      const down=el('button',{class:'icon-btn',type:'button','aria-label':'Move '+(p?p.name:'')+' down',disabled:i===picked.length-1},icon('down'));
+      const rm=el('button',{class:'icon-btn',type:'button','aria-label':'Take '+(p?p.name:'')+' off'},icon('x'));
+      up.addEventListener('click',()=>{[picked[i-1],picked[i]]=[picked[i],picked[i-1]];drawPicked();});
+      down.addEventListener('click',()=>{[picked[i+1],picked[i]]=[picked[i],picked[i+1]];drawPicked();});
+      rm.addEventListener('click',()=>{picked.splice(i,1);drawPicked();});
+      return el('li',{},el('span',{class:'pk-n'},String(i+1)),el('span',{class:'pk-name'},p?p.name+(p.affiliation?', '+p.affiliation:''):'?'),up,down,rm);
+    }));
+    const sel=$('s-pick');
+    const rest=[...state.speakers.values()].filter(p=>!picked.includes(p.id));
+    sel.replaceChildren(el('option',{value:''},rest.length?'Choose a speaker':'No other speakers'),...rest.map(p=>el('option',{value:p.id},p.name+(p.affiliation?', '+p.affiliation:''))));
+  }
+  function openSession(s){
+    editing=s||null;
+    $('session-dlg-h').textContent=s?'Edit the session':'Add a session';
+    const st=s?isoToEastern(s.start.toISOString()):null,en=s?isoToEastern(s.end.toISOString()):null;
+    // No date is proposed for a new session: an admin types each one. Times start at noon to 1 PM Eastern.
+    $('s-date').value=st?st.date:'';
+    $('s-start').value=st?st.time:'12:00';
+    $('s-end').value=en?en.time:'13:00';
+    $('s-title').value=s?s.title:'';
+    $('s-abstract').value=s?s.abstract:'';
+    $('s-status').value=s?s.status:'scheduled';
+    $('s-recording').value=s&&s.recording?s.recording:'';
+    picked=s?speakersOf(s).map(p=>p.id):[];
+    drawPicked();
+    $('s-new').hidden=true;$('s-new-open').hidden=false;
+    say('session-msg','');
+    for(const i of $('session-form').querySelectorAll('[aria-invalid]'))i.removeAttribute('aria-invalid');
+    $('session-dlg').showModal();
+    (s?$('s-title'):$('s-date')).focus();
+  }
+  $('s-pick-add').addEventListener('click',()=>{const v=$('s-pick').value;if(v&&!picked.includes(v)){picked.push(v);drawPicked();}});
+  $('s-new-open').addEventListener('click',()=>{$('s-new').hidden=false;$('s-new-open').hidden=true;$('sn-name').focus();});
+  $('sn-cancel').addEventListener('click',()=>{$('s-new').hidden=true;$('s-new-open').hidden=false;$('s-new-open').focus();});
+  $('sn-save').addEventListener('click',async()=>{
+    const name=$('sn-name').value.trim(),link=$('sn-link').value.trim();
+    if(!name){say('sn-msg','Give the speaker’s name.','err');$('sn-name').focus();return;}
+    if(link&&!LINK.test(link)){say('sn-msg','The link must start with https://.','err');$('sn-link').focus();return;}
+    $('sn-save').disabled=true;
+    try{
+      const r=await callFn('seminar-admin',{action:'save-speaker',name,affiliation:$('sn-aff').value,link},true);
+      state.speakers.set(r.id,{id:r.id,name,affiliation:$('sn-aff').value.trim(),link:link||null});
+      picked.push(r.id);drawPicked();
+      $('sn-name').value=$('sn-aff').value=$('sn-link').value='';say('sn-msg','');
+      $('s-new').hidden=true;$('s-new-open').hidden=false;
+    }catch(err){say('sn-msg',err.message,'err');}
+    finally{$('sn-save').disabled=false;}
+  });
+  $('session-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const f=$('session-form');
+    for(const i of f.querySelectorAll('[aria-invalid]'))i.removeAttribute('aria-invalid');
+    const date=$('s-date').value,start=$('s-start').value,end=$('s-end').value,title=$('s-title').value.trim(),rec=$('s-recording').value.trim();
+    let problem=null,bad=null;
+    if(!date){problem='Give the date.';bad='s-date';}
+    else if(!start||!end){problem='Give the start and end times.';bad=start?'s-end':'s-start';}
+    else if(end<=start){problem='The end time must be after the start time.';bad='s-end';}
+    else if(!title){problem='Give the title.';bad='s-title';}
+    else if(rec&&!LINK.test(rec)){problem='The recording link must start with https://.';bad='s-recording';}
+    if(problem){say('session-msg',problem,'err');$(bad).setAttribute('aria-invalid','true');$(bad).focus();return;}
+    $('session-save').disabled=true;say('session-msg','Saving…');
+    try{
+      const r=await callFn('seminar-admin',{action:'save-session',id:editing?editing.id:null,starts_at:easternToIso(date,start),ends_at:easternToIso(date,end),
+        title,abstract:$('s-abstract').value,status:$('s-status').value,recording_url:rec,speaker_ids:picked},true);
+      $('session-dlg').close();
+      await refresh();
+      say('admin-msg',r.calendar_error||'Saved.',r.calendar_error?'err':'ok');
+    }catch(err){say('session-msg',err.message,'err');}
+    finally{$('session-save').disabled=false;}
+  });
+
+  // The speaker form.
+  let editingSpeaker=null;
+  function openSpeaker(p){
+    editingSpeaker=p||null;
+    $('speaker-dlg-h').textContent=p?'Edit the speaker':'Add a speaker';
+    $('p-name').value=p?p.name:'';$('p-aff').value=p?p.affiliation:'';$('p-link').value=p&&p.link?p.link:'';
+    say('speaker-msg','');
+    $('speaker-dlg').showModal();$('p-name').focus();
+  }
+  $('speaker-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=$('p-name').value.trim(),link=$('p-link').value.trim();
+    if(!name){say('speaker-msg','Give the speaker’s name.','err');$('p-name').focus();return;}
+    if(link&&!LINK.test(link)){say('speaker-msg','The link must start with https://.','err');$('p-link').focus();return;}
+    try{
+      await callFn('seminar-admin',{action:'save-speaker',id:editingSpeaker?editingSpeaker.id:null,name,affiliation:$('p-aff').value,link},true);
+      $('speaker-dlg').close();await refresh();say('admin-msg','Saved.','ok');
+    }catch(err){say('speaker-msg',err.message,'err');}
+  });
+
+  // Publishing a session's event record as MIRA's account.
+  let publishing=null;
+  function openPublish(s){
+    publishing=s;
+    $('publish-dlg-h').textContent=s.atUri?'Update on ATProto':'Publish to ATProto';
+    $('publish-lead').textContent='“'+s.title+'”, '+shortDate(s.start)+'.';
+    let last='';try{last=localStorage.getItem(PUB_HANDLE)||'';}catch(_){}
+    $('pub-handle').value=last;
+    say('publish-msg',oauthClient()?'':'ATProto sign-in works only on mira.science.',oauthClient()?null:'err');
+    $('publish-dlg').showModal();$('pub-handle').focus();
+  }
+  $('publish-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const h=$('pub-handle').value.trim().replace(/^@/,'').toLowerCase();
+    if(!HANDLE.test(h)){say('publish-msg','Give the account’s handle.','err');$('pub-handle').focus();return;}
+    try{localStorage.setItem(PUB_HANDLE,h);}catch(_){}
+    say('publish-msg','Finding the account…');
+    try{
+      const at=await atproto();
+      writeSession(PENDING,{kind:'publish',session:publishing.id,at:Date.now()});
+      const url=await at.signInUrl(h,[SCOPE_EVENT,SCOPE_FALLBACK],{kind:'publish',session:publishing.id});
+      await new Promise(r=>setTimeout(r,200));
+      location.assign(url);
+    }catch(err){writeSession(PENDING,null);say('publish-msg',atMessage(err),'err');}
+  });
+
+  function eventRecord(s){
+    const names=namesLine(s);
+    const description=[s.abstract,names?'Speakers: '+names+'.':'',
+      'Online on Google Meet. Register at '+SITE+' to get the link. The session is recorded and posted on mira.science.'].filter(Boolean).join('\n\n');
+    return {$type:EVENT,name:s.title,description,createdAt:new Date(s.createdAt||Date.now()).toISOString(),
+      startsAt:s.start.toISOString(),endsAt:s.end.toISOString(),
+      mode:EVENT+'#virtual',status:EVENT+(s.status==='cancelled'?'#cancelled':'#scheduled'),
+      uris:[{uri:SITE+'#session-'+s.id,name:'Register on mira.science'}]};
+  }
+  async function finishPublish(signedIn,pending){
+    const s=state.sessions.find(x=>x.id===pending.session);
+    try{
+      if(!s)throw new Error('That session is not on the page any more.');
+      if(!state.isAdmin)throw new Error('Sign in on the library page first, then publish again.');
+      const sameRepo=s.atUri&&s.atUri.startsWith('at://'+signedIn.did+'/');
+      const out=await atprotoMod.putRecord(signedIn,EVENT,eventRecord(s),sameRepo?s.atUri.split('/').pop():undefined);
+      await atprotoMod.signOut(signedIn);
+      await callFn('seminar-admin',{action:'set-atproto',id:s.id,uri:str(out.uri)},true);
+      await refresh();
+      say('admin-msg','Published to ATProto.','ok');
+    }catch(err){
+      await atprotoMod.signOut(signedIn).catch(()=>{});
+      say('admin-msg',err.message||GENERIC,'err');
+    }
+    $('admin').scrollIntoView({behavior:'auto',block:'start'});
+  }
+
+  for(const d of document.querySelectorAll('dialog')){
+    d.querySelector('[data-cancel]').addEventListener('click',()=>d.close());
+  }
+  $('tab-sessions').addEventListener('click',()=>selectTab('sessions'));
+  $('tab-speakers').addEventListener('click',()=>selectTab('speakers'));
+  for(const t of [$('tab-sessions'),$('tab-speakers')])t.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const other=t.id==='tab-sessions'?'speakers':'sessions';selectTab(other);$('tab-'+other).focus();}
+  });
+  $('add-session').addEventListener('click',()=>openSession(null));
+  $('add-speaker').addEventListener('click',()=>openSpeaker(null));
+
+  /* ---------- start ---------- */
+
+  async function refresh(){
+    await load();
+    if(state.isAdmin)await loadRegs();
+    drawAll();
+  }
+  function goToHash(){
+    const m=/^#session-([0-9a-f-]{36})$/i.exec(location.hash);
+    const target=m&&$('session-'+m[1]);
+    if(!target)return;
+    target.scrollIntoView({behavior:'auto',block:'start'});
+    target.classList.add('flash');
+    setTimeout(()=>target.classList.remove('flash'),1600);
+  }
+  async function start(){
+    const box=$('load-box');
+    box.hidden=true;
+    $('content').hidden=false;
+    $('next-wrap').replaceChildren(el('div',{class:'skel','aria-hidden':'true'},el('span'),el('span'),el('span'),el('span')));
+    try{
+      await load();
+    }catch(_){
+      $('content').hidden=true;box.hidden=false;
+      say('load-msg',FAILED);$('retry').hidden=false;
+      return;
+    }
+    drawAll();
+    await checkAdmin();
+    // Back from an ATProto sign-in?
+    const back=/(^|[#&])state=/.test(location.hash)&&/(^|[#&])(code|error)=/.test(location.hash);
+    if(back){
+      const pending=readSession(PENDING);writeSession(PENDING,null);
+      try{
+        const at=await atproto();
+        const signedIn=await at.finishSignIn();
+        if(signedIn){
+          const kind=signedIn.state&&signedIn.state.kind;
+          if(kind==='rsvp'&&pending&&pending.kind==='rsvp'&&pending.session===signedIn.state.session)await finishRsvp(signedIn,pending);
+          else if(kind==='publish'&&pending&&pending.kind==='publish'&&pending.session===signedIn.state.session)await finishPublish(signedIn,pending);
+          else await at.signOut(signedIn);
+        }
+      }catch(err){
+        history.replaceState(null,'',location.pathname+location.search);
+        const s=pending&&state.sessions.find(x=>x.id===pending.session);
+        const host=s&&(s===nextSession()?document.querySelector('.next'):$('session-'+s.id));
+        if(pending&&pending.kind==='rsvp'&&host){
+          toggleReg(s,host,host.querySelector('button[data-reg]'));
+          state.openReg.panel.pickWay('atproto');
+          const fa=state.openReg.panel.querySelector('#f-atproto');
+          fa.elements.handle.value=pending.handle||'';fa.elements.email.value=pending.email||'';
+          say(fa.querySelector('.msg'),atMessage(err),'err');
+        }else if(pending&&pending.kind==='publish'){say('admin-msg',atMessage(err),'err');}
+      }
+      return;
+    }
+    goToHash();
+  }
+  $('retry').addEventListener('click',()=>{$('retry').hidden=true;say('load-msg','Loading…');start();});
+  addEventListener('hashchange',goToHash);
+  say('load-msg','Loading…');
+  start();
+})();
+</script>
+</body>
+</html>
