@@ -214,6 +214,7 @@
   .m-main{min-width:0;flex:1 1 260px}
   .m-main strong{font-weight:500;margin-right:8px}
   .m-sub{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+  .m-flag{display:flex;align-items:center;gap:6px;margin-top:4px;cursor:pointer}
   .m-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .m-acts input{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:220px;max-width:100%}
   .m-acts .confirm{font-size:14px;color:var(--ink-2)}
@@ -1205,12 +1206,24 @@
       el('button',{class:'btn btn-ghost btn-sm',type:'button',onclick:()=>addGmail(m,acts,reset)},'Add Gmail'),
       self?null:el('button',{class:'btn btn-danger btn-sm',type:'button',onclick:()=>confirmRemove(m,acts,reset)},'Remove')].filter(Boolean));
     reset();
+    // Seminar admins manage the seminars page. The library admin always is one.
+    const flag=el('input',{type:'checkbox'});
+    flag.checked=!!(m.is_seminar_admin||m.is_admin);
+    flag.disabled=!!m.is_admin;
+    flag.addEventListener('change',async()=>{
+      flag.disabled=true;
+      const r=await callFn('library-admin',{action:'set-seminar-admin',user_id:m.user_id,value:flag.checked});
+      flag.disabled=false;
+      if(r.failed){flag.checked=!flag.checked;say('members-msg',r.error,'err');return;}
+      say('members-msg',name+(flag.checked?' is now a seminar admin.':' is no longer a seminar admin.'),'ok');
+    });
     return el('li',{class:'m'},
       el('div',{class:'m-main'},
         el('strong',{},name),m.is_admin?el('span',{class:'kind'},'Admin'):null,
         el('div',{class:'m-sub'},m.email),
         ...aliases.map(a=>el('div',{class:'m-sub'},'Also signs in with Google as '+a.email)),
-        el('div',{class:'m-sub'},memberStatus(m,aliases))),
+        el('div',{class:'m-sub'},memberStatus(m,aliases)),
+        el('label',{class:'m-sub m-flag'},flag,'Seminar admin')),
       acts);
   }
 

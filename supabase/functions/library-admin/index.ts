@@ -1,9 +1,10 @@
 // Library admin actions, for members marked as admins: list members, invite someone by email (an account
 // plus a personal link to choose a password), make a new link, add a Gmail address someone wants to sign in
-// with, and remove someone's access.
+// with, remove someone's access, and make someone a seminar admin or not.
 import { admin, findUserByEmail, makeInvite, preflight, reply } from '../_shared/library.ts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req) => {
   const pre = preflight(req);
@@ -21,7 +22,7 @@ Deno.serve(async (req) => {
     switch (body.action) {
       case 'list': {
         const [{ data: members, error }, { data: invites }] = await Promise.all([
-          admin.from('members').select('user_id, email, display_name, is_admin, alias_of, added_at').order('added_at'),
+          admin.from('members').select('user_id, email, display_name, is_admin, is_seminar_admin, alias_of, added_at').order('added_at'),
           admin.from('invites').select('user_id, created_at, expires_at, used_at'),
         ]);
         if (error) throw error;
@@ -93,6 +94,13 @@ Deno.serve(async (req) => {
           if (error) throw error;
         }
         return reply(req, 200, { ok: true });
+      }
+
+      case 'set-seminar-admin': {
+        if (!UUID.test(String(body.user_id ?? ''))) return reply(req, 404, { error: 'No such member.' });
+        const { data, error } = await admin.rpc('library_set_seminar_admin', { p_admin: user.id, p_user: body.user_id, p_value: body.value === true });
+        if (error) return reply(req, 400, { error: error.message });
+        return reply(req, 200, data);
       }
 
       default:
