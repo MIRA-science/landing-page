@@ -186,9 +186,8 @@
   .reg-foot{margin-top:12px;font-size:13.5px;color:var(--muted)}
   .way-off{font-size:14.5px;line-height:1.5;color:var(--muted);padding:2px 0 4px}
   .done{margin-top:18px;padding:22px 24px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-  .done h4{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;color:var(--ink)}
-  .done h4 svg{width:20px;height:20px;color:var(--accent)}
-  .done p{margin-top:6px;font-size:15.5px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
+  .done p{font-size:16px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
+  .done p + p{margin-top:6px;color:var(--ink-2)}
 
   /* LISTS */
   .block{margin-top:64px}
@@ -480,7 +479,6 @@
       </form>
     </div>
     <div class="done" id="reg-done" hidden tabindex="-1">
-      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.5 3 3 6-6.5"/></svg><span>You are registered</span></h4>
       <p data-invite></p>
       <p data-rsvp hidden></p>
     </div>
@@ -1037,7 +1035,7 @@
   function showDone(panel,email,invited,handle){
     panel.querySelector('#reg-ways').hidden=true;
     panel.querySelector('.way-tabs').hidden=true;
-    panel.querySelector('#reg-h').textContent='Registered';
+    panel.querySelector('#reg-h').textContent='You are registered';
     const done=panel.querySelector('#reg-done');
     done.hidden=false;
     done.querySelector('[data-invite]').textContent=invited
