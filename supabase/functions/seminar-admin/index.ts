@@ -1,4 +1,5 @@
-// Seminar admin actions, for library admins (the same check as library-admin): add or edit a session, its speakers, and
+// Seminar admin actions, for seminar admins (members marked is_seminar_admin, and the library admin, as
+// private.seminar_admin_of in the database): add or edit a session, its speakers, and
 // its recording and Meet links; add, edit, or delete a speaker; delete a session nobody registered for; delete
 // registrations; and record the ATProto event record that an admin published from the page as MIRA's account.
 // Admins read registrations and Meet links straight from their tables, which only they may read.
@@ -36,8 +37,14 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
     const { data: { user } } = await admin.auth.getUser(jwt);
     if (!user) return reply(req, 401, { error: 'Sign in first.' });
-    const { data: me } = await admin.from('members').select('is_admin').eq('user_id', user.id).maybeSingle();
-    if (!me?.is_admin) return reply(req, 403, { error: 'Only library admins can manage seminars.' });
+    // A seminar admin, or the library admin; a Google address a member also signs in with counts as that member.
+    const { data: me } = await admin.from('members').select('is_admin, is_seminar_admin, alias_of').eq('user_id', user.id).maybeSingle();
+    let allowed = !!(me?.is_admin || me?.is_seminar_admin);
+    if (!allowed && me?.alias_of) {
+      const { data: main } = await admin.from('members').select('is_admin, is_seminar_admin').eq('user_id', me.alias_of).maybeSingle();
+      allowed = !!(main?.is_admin || main?.is_seminar_admin);
+    }
+    if (!allowed) return reply(req, 403, { error: 'Only seminar admins can manage seminars.' });
 
     const body = await req.json().catch(() => ({}));
     const p_admin = user.id;
