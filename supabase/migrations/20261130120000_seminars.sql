@@ -14,13 +14,21 @@
 --   account they are given is a library admin.
 --
 -- Registrations: one per email address per session, and one per ATProto account per session. The registration
--- function checks every field. Before it counts a registration made with ATProto, seminar-register reads the RSVP
--- record from the visitor's own repository and checks that it points at the session's event record.
+-- function checks every field. A second registration of the same address or account gets the same answer as the
+-- first, so the answer never tells anyone who is on a session's list. Before it counts a registration made with
+-- ATProto, seminar-register checks a service-auth token signed with the account's own key (proof that the caller
+-- controls the account; each token is accepted once), then reads the RSVP record from the account's repository and
+-- checks that it points at the session's event record.
 --
--- Write limits, counted per IPv4 address or per IPv6 /64 block, on every registration attempt that reaches
--- seminar-register (before it reads anything from an ATProto server): 10 an hour from one address, and 200 an hour
--- from all addresses together. The address is kept only as a salted hash, for about a day: rows older than a day
--- are deleted on each attempt and by an hourly pg_cron job, which this migration schedules (it fails if it cannot).
+-- Write limits, counted per IPv4 address or per IPv6 /64 block:
+-- - 60 registration attempts an hour from one address, whatever their outcome, counted before anything is read from
+--   an ATProto server;
+-- - 30 saved registrations an hour from one address;
+-- - 300 saved registrations an hour from all addresses together. Refused attempts and repeats never count here, so
+--   failed attempts cannot block everyone.
+-- The limits per address are high enough for many people behind one shared address, such as a university's. The
+-- address is kept only as a salted hash, for about a day: rows older than a day are deleted on each attempt and by an
+-- hourly pg_cron job, which this migration schedules (it fails if it cannot).
 
 -- pg_cron, for the hourly clean-up of the attempt log at the end of this file. It comes first so that, where pg_cron
 -- cannot be enabled, the migration fails before it creates anything.
@@ -86,8 +94,8 @@ create table public.seminar_private (
 );
 
 -- A registration. way is 'email' (a name and an email address) or 'atproto' (an email address and the visitor's
--- ATProto account: its DID, its handle when the account's DID document confirms it, and the address of the RSVP
--- record). invited_at is when the address was added as a guest on the session's calendar event; it stays empty while
+-- ATProto account: its DID; its handle, only when the DID document names that handle and the handle resolves back to
+-- the same DID; and the address of the RSVP record). invited_at is when the address was added as a guest on the session's calendar event; it stays empty while
 -- the calendar step is off. A session with registrations cannot be deleted; it can be cancelled.
 create table public.seminar_registrations (
   id uuid primary key default gen_random_uuid(),
@@ -113,16 +121,25 @@ create unique index seminar_registrations_did_idx on public.seminar_registration
 
 -- Private: the attempt log and its salt -----------------------------------------------------------------------------
 
--- One row per registration attempt, holding a salted hash of the caller's network address. Rows older than a day are
--- deleted on each attempt and every hour.
+-- One row per registration attempt, holding a salted hash of the caller's network address, and whether the attempt
+-- saved a new registration. Rows older than a day are deleted on each attempt and every hour.
 create table private.seminar_attempts (
   id bigint generated always as identity primary key,
   caller_hash text not null,
+  saved boolean not null default false,
   created_at timestamptz not null default now()
 );
 
 create index seminar_attempts_caller_idx on private.seminar_attempts (caller_hash, created_at);
 create index seminar_attempts_time_idx on private.seminar_attempts (created_at);
+create index seminar_attempts_saved_idx on private.seminar_attempts (created_at) where saved;
+
+-- The ids (jti) of the service-auth tokens already accepted, each with its issuer, so that a token works once. A
+-- token lives at most five minutes; rows are deleted ten minutes after it expires.
+create table private.seminar_used_tokens (
+  token_key text primary key,
+  expires_at timestamptz not null
+);
 
 -- The salt for those hashes, made once here and never shown.
 create table private.seminar_salt (
@@ -142,11 +159,12 @@ alter table public.seminar_private enable row level security;
 alter table public.seminar_registrations enable row level security;
 alter table private.seminar_attempts enable row level security;
 alter table private.seminar_salt enable row level security;
+alter table private.seminar_used_tokens enable row level security;
 
 revoke all on public.seminar_sessions, public.seminar_speakers, public.seminar_session_speakers,
   public.seminar_private, public.seminar_registrations
   from public, anon, authenticated;
-revoke all on private.seminar_attempts, private.seminar_salt from public, anon, authenticated;
+revoke all on private.seminar_attempts, private.seminar_salt, private.seminar_used_tokens from public, anon, authenticated;
 
 grant select on public.seminar_sessions, public.seminar_speakers, public.seminar_session_speakers to anon, authenticated;
 grant select on public.seminar_private, public.seminar_registrations to authenticated;
@@ -250,13 +268,15 @@ as $$
   select encode(sha256(convert_to(p_value, 'UTF8')), 'hex');
 $$;
 
--- Forgets attempt rows older than a day. Called on each attempt and by the hourly pg_cron job scheduled at the end of
--- this file, so an address is kept for about a day even when nobody registers.
+-- Forgets attempt rows older than a day, and accepted tokens ten minutes after they expired. Called on each attempt
+-- and by the hourly pg_cron job scheduled at the end of this file, so an address is kept for about a day even when
+-- nobody registers.
 create function private.seminar_forget_attempts()
   returns void
   language sql volatile set search_path = ''
 as $$
   delete from private.seminar_attempts where created_at < now() - interval '1 day';
+  delete from private.seminar_used_tokens where expires_at < now() - interval '10 minutes';
 $$;
 
 revoke execute on function private.seminar_text, private.seminar_link, private.seminar_email,
@@ -266,12 +286,13 @@ revoke execute on function private.seminar_text, private.seminar_link, private.s
 -- Registration ------------------------------------------------------------------------------------------------------
 
 -- Counts one registration attempt from p_caller, the network address seminar-register read from the request
--- (Cloudflare's cf-connecting-ip when present, otherwise the first address in x-forwarded-for). An IPv4 caller is
--- counted by its address, an IPv6 caller by its /64 block, and callers whose address cannot be read share one count.
--- Only a salted hash is stored. The lock makes concurrent attempts count one after another. Raises when the hour's
--- limit is reached; the message is shown to the visitor.
+-- (Cloudflare's cf-connecting-ip when present, otherwise the first address in x-forwarded-for), and returns the
+-- attempt's id for seminar_register. An IPv4 caller is counted by its address, an IPv6 caller by its /64 block, and
+-- callers whose address cannot be read share one count. Only a salted hash is stored. The lock makes concurrent
+-- attempts count one after another. Raises when the address has made 60 attempts in the last hour; the message is
+-- shown to the visitor. Attempts are not counted for everyone together, so failed attempts cannot block the page.
 create function public.seminar_note_attempt(p_caller text)
-  returns void
+  returns bigint
   language plpgsql volatile security definer set search_path = ''
 as $$
 declare
@@ -280,6 +301,7 @@ declare
   v_caller text;
   v_hash text;
   v_recent integer;
+  v_id bigint;
 begin
   begin
     v_inet := v_address::inet;
@@ -300,31 +322,34 @@ begin
 
   select count(*) into v_recent from private.seminar_attempts
    where caller_hash = v_hash and created_at > now() - interval '1 hour';
-  if v_recent >= 10 then
+  if v_recent >= 60 then
     raise exception 'Too many registrations from your network in the last hour. Try again later.';
   end if;
 
-  select count(*) into v_recent from private.seminar_attempts where created_at > now() - interval '1 hour';
-  if v_recent >= 200 then
-    raise exception 'This page has had too many registrations in the last hour. Try again later.';
-  end if;
-
-  insert into private.seminar_attempts (caller_hash) values (v_hash);
+  insert into private.seminar_attempts (caller_hash) values (v_hash) returning id into v_id;
+  return v_id;
 end;
 $$;
 
--- Saves one registration and returns its id and the session's calendar event id (null until the calendar step
--- exists). For p_way 'email', p_name is required and the ATProto arguments must be empty. For p_way 'atproto',
--- seminar-register has already read the RSVP record at p_rsvp_uri from p_did's own repository and checked that it
--- points at this session's event record; p_handle is the handle the DID document confirms, or null.
+-- Saves one registration. p_attempt_id is the attempt seminar_note_attempt counted for this request. Returns
+-- {"new": true, "id", "calendar_event_id"} for a new registration, and {"new": false} when the address, or the ATProto
+-- account, is already registered for the session; seminar-register gives the visitor the same answer for both.
+-- For p_way 'email', p_name is required and the ATProto arguments must be empty. For p_way 'atproto', seminar-register
+-- has already checked the service-auth token whose id (its jti, with its issuer) is p_token_key and which expires at
+-- p_token_expires, and read the RSVP record at p_rsvp_uri from p_did's own repository; p_handle is the handle that the
+-- DID document names and that resolves back to p_did, or null. A token is accepted once: a second use is refused,
+-- even when the first saved nothing new.
 create function public.seminar_register(
   p_session_id uuid,
   p_email text,
   p_way text,
+  p_attempt_id bigint,
   p_name text default null,
   p_did text default null,
   p_handle text default null,
-  p_rsvp_uri text default null
+  p_rsvp_uri text default null,
+  p_token_key text default null,
+  p_token_expires timestamptz default null
 ) returns jsonb
   language plpgsql volatile security definer set search_path = ''
 as $$
@@ -332,9 +357,16 @@ declare
   v_session public.seminar_sessions;
   v_email text;
   v_name text;
+  v_caller text;
+  v_recent integer;
   v_id uuid;
   v_event text;
 begin
+  select caller_hash into v_caller from private.seminar_attempts where id = p_attempt_id;
+  if v_caller is null then
+    raise exception 'The registration could not be saved. Try again.';
+  end if;
+
   select * into v_session from public.seminar_sessions where id = p_session_id;
   if not found then
     raise exception 'That session is not on the page any more. Reload the page.';
@@ -349,7 +381,7 @@ begin
   v_email := private.seminar_email(p_email);
   if p_way = 'email' then
     v_name := private.seminar_text(p_name, 'Name', 120, true);
-    if num_nonnulls(p_did, p_handle, p_rsvp_uri) > 0 then
+    if num_nonnulls(p_did, p_handle, p_rsvp_uri, p_token_key) > 0 then
       raise exception 'An email registration carries no ATProto account.';
     end if;
   elsif p_way = 'atproto' then
@@ -357,18 +389,38 @@ begin
     if v_session.atproto_uri is null then
       raise exception 'This session is not on ATProto yet. Register with email instead.';
     end if;
-    if p_did is null or p_rsvp_uri is null then
+    if p_did is null or p_rsvp_uri is null or p_token_key is null or p_token_expires is null then
       raise exception 'The RSVP could not be checked.';
     end if;
-    if exists (select 1 from public.seminar_registrations where session_id = p_session_id and did = p_did) then
-      raise exception 'This ATProto account is already registered for this session.';
+    if p_token_expires <= now() or p_token_expires > now() + interval '5 minutes' then
+      raise exception 'The sign-in has expired. Sign in again.';
     end if;
+    begin
+      insert into private.seminar_used_tokens (token_key, expires_at) values (p_token_key, p_token_expires);
+    exception when unique_violation then
+      raise exception 'This sign-in was used already. Sign in again.';
+    end;
   else
     raise exception 'Choose how to register.';
   end if;
 
-  if exists (select 1 from public.seminar_registrations where session_id = p_session_id and email = v_email) then
-    raise exception 'This email address is already registered for this session.';
+  -- One registration per address, and per ATProto account, for each session. A repeat gets the same answer as the
+  -- first registration and saves nothing.
+  if exists (select 1 from public.seminar_registrations
+              where session_id = p_session_id and (email = v_email or (p_way = 'atproto' and did = p_did))) then
+    return jsonb_build_object('new', false);
+  end if;
+
+  -- The limits on saved registrations: 30 an hour from one address, and 300 an hour from all addresses.
+  perform pg_advisory_xact_lock(hashtextextended('seminar_attempts', 0));
+  select count(*) into v_recent from private.seminar_attempts
+   where caller_hash = v_caller and saved and created_at > now() - interval '1 hour';
+  if v_recent >= 30 then
+    raise exception 'Too many registrations from your network in the last hour. Try again later.';
+  end if;
+  select count(*) into v_recent from private.seminar_attempts where saved and created_at > now() - interval '1 hour';
+  if v_recent >= 300 then
+    raise exception 'This page has had too many registrations in the last hour. Try again later.';
   end if;
 
   begin
@@ -380,14 +432,15 @@ begin
     returning id into v_id;
   exception
     when unique_violation then
-      -- Two attempts at the same moment: the other one won.
-      raise exception 'This email address is already registered for this session.';
+      -- Two attempts at the same moment: the other one saved it.
+      return jsonb_build_object('new', false);
     when check_violation then
       raise exception 'The registration could not be saved. Check the form and try again.';
   end;
+  update private.seminar_attempts set saved = true where id = p_attempt_id;
 
   select calendar_event_id into v_event from public.seminar_private where session_id = p_session_id;
-  return jsonb_build_object('id', v_id, 'calendar_event_id', v_event);
+  return jsonb_build_object('new', true, 'id', v_id, 'calendar_event_id', v_event);
 end;
 $$;
 
@@ -553,6 +606,10 @@ begin
     if v_id is null then
       raise exception 'That speaker is not on the list any more. Reload the page.';
     end if;
+    -- A published event record names its speakers, so the speaker's published sessions now differ from their records.
+    update public.seminar_sessions set updated_at = now()
+     where atproto_uri is not null
+       and id in (select session_id from public.seminar_session_speakers where speaker_id = v_id);
   end if;
   return jsonb_build_object('id', v_id);
 end;
@@ -576,6 +633,28 @@ begin
 end;
 $$;
 
+-- Marks registrations as invited, after an admin added them to the session's calendar invite by hand. p_ids are the
+-- registrations the admin was shown, so one that arrived since is not marked. Returns how many were marked.
+create function public.seminar_admin_mark_invited(p_admin uuid, p_ids uuid[])
+  returns jsonb
+  language plpgsql volatile security definer set search_path = ''
+as $$
+declare
+  v_count integer;
+begin
+  perform private.seminar_require_admin(p_admin);
+  if p_ids is null or cardinality(p_ids) = 0 then
+    raise exception 'Choose the registrations to mark.';
+  end if;
+  if cardinality(p_ids) > 2000 then
+    raise exception 'Mark at most 2,000 registrations at a time.';
+  end if;
+  update public.seminar_registrations set invited_at = now() where id = any (p_ids) and invited_at is null;
+  get diagnostics v_count = row_count;
+  return jsonb_build_object('marked', v_count);
+end;
+$$;
+
 -- Deletes one registration, for example when its person asks.
 create function public.seminar_delete_registration(p_admin uuid, p_id uuid)
   returns jsonb
@@ -594,15 +673,18 @@ $$;
 -- Only the service role, that is the two Edge Functions, may call these.
 revoke execute on function public.seminar_note_attempt, public.seminar_register, public.seminar_mark_invited,
   public.seminar_save_session, public.seminar_set_calendar, public.seminar_delete_session, public.seminar_set_atproto,
-  public.seminar_save_speaker, public.seminar_delete_speaker, public.seminar_delete_registration
+  public.seminar_save_speaker, public.seminar_delete_speaker, public.seminar_delete_registration,
+  public.seminar_admin_mark_invited
   from public, anon, authenticated;
 grant execute on function public.seminar_note_attempt, public.seminar_register, public.seminar_mark_invited,
   public.seminar_save_session, public.seminar_set_calendar, public.seminar_delete_session, public.seminar_set_atproto,
-  public.seminar_save_speaker, public.seminar_delete_speaker, public.seminar_delete_registration
+  public.seminar_save_speaker, public.seminar_delete_speaker, public.seminar_delete_registration,
+  public.seminar_admin_mark_invited
   to service_role;
 
 -- The hourly clean-up -----------------------------------------------------------------------------------------------
--- The job deletes attempt rows older than a day, so an address is kept for about a day even when nobody registers.
+-- The job deletes attempt rows older than a day, and expired token ids, so an address is kept for about a day even
+-- when nobody registers.
 -- If the job is not there afterwards, this migration fails instead of keeping addresses longer than the privacy page
 -- says.
 
