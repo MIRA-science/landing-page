@@ -1,6 +1,18 @@
 {
   "buildCommand": "make",
   "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/schema",
+      "destination": "/schema/",
+      "permanent": true
+    },
+    {
+      "source": "/schema/:path((?:[^/]+/)*[^/.]+)",
+      "destination": "/schema/:path/",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/subscribe",
