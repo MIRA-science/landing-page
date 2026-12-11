@@ -1,22 +1,10 @@
 {
   "buildCommand": "make",
   "outputDirectory": "public",
-  "redirects": [
-    {
-      "source": "/schema",
-      "destination": "/schema/",
-      "permanent": true
-    },
-    {
-      "source": "/schema/:path((?:[^/]+/)*[^/.]+)",
-      "destination": "/schema/:path/",
-      "permanent": true
-    }
-  ],
   "rewrites": [
     {
       "source": "/api/subscribe",
-      "destination": "https://mrna-nine.vercel.app/api/subscribe"
+      "destination": "https://vcdkoqpvurrdheyxeduu.supabase.co/functions/v1/subscribe"
     }
   ]
 }
