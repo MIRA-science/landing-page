@@ -4,12 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>MIRA · Meta-discourse: arguing about links</title>
-<meta name="description" content="How MIRA records statements about a link itself, using reified relations, and how frames and evidence bundles group records into a structured whole." />
+<meta name="description" content="Support or dispute how two findings are linked, without disputing either finding: a link can be a record of its own, using reified relations. Grouping records into one argument is still open." />
 <link rel="canonical" href="https://mira.science/use-cases/meta-discourse/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="MIRA" />
 <meta property="og:title" content="Meta-discourse: arguing about links" />
-<meta property="og:description" content="How MIRA records statements about a link itself, using reified relations, and how frames and evidence bundles group records into a structured whole." />
+<meta property="og:description" content="Support or dispute how two findings are linked, without disputing either finding: a link can be a record of its own, using reified relations. Grouping records into one argument is still open." />
 <meta property="og:url" content="https://mira.science/use-cases/meta-discourse/" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -214,7 +214,7 @@
     <a class="back" href="/use-cases/"><span class="arr" aria-hidden="true">&larr;</span> All use cases</a>
     <span class="eyebrow">Use case</span>
     <h1>Meta-discourse: arguing about links</h1>
-    <p class="lede">How do I make a statement <i>about</i> a link: dispute that a piece of evidence really supports a claim, say who asserted the link, or group several records into one argument?</p>
+    <p class="lede">I accept both findings, but not the link between them: I doubt that this evidence really supports that claim. I want to say so, and to see who made the link in the first place.</p>
     <p class="badges"><span class="badge">Endorsed</span><a class="badge voc" href="https://mira.science/schema/Node/">MIRA base</a><a class="badge voc" href="https://www.w3.org/TR/rdf-schema/#ch_reificationvocab">RDF reification</a></p>
   </div>
 </header>
@@ -223,7 +223,16 @@
 <article class="post">
   <div class="wrap">
     <div class="post-col">
-      <h2>Where it attaches to the core</h2>
+      <h2>Who needs it</h2>
+      <ul>
+        <li><b>Researchers and reviewers</b> who question how a finding is used, not the finding itself.</li>
+        <li><b>Curators and sensemaking contributors</b> who weigh arguments across sources.</li>
+        <li><b>Agents</b> reasoning over the graph, which need to know which links are contested and by whom.</li>
+      </ul>
+      <p><b>Today,</b> the link between a finding and what it supports lives in a sentence of a paper (“consistent with”, “as shown by”). Disputing it takes a letter or a comment about the whole paper, and the link itself has no author or date.</p>
+      <p><b>With MIRA,</b> a link can be recorded as a record of its own, with an author and a date, so others can support, dispute or question it directly.</p>
+
+      <h2>How MIRA supports it</h2>
       <p>Every link in the core (<code>supports</code>, <code>opposes</code>, <code>addresses</code>, <code>grounds</code>…) is defined as data, by a <b>relation definition</b>. Besides the direct link, a relation can be recorded as a <b>relation instance</b>: a record in its own right, with a <code>source</code>, a <code>destination</code>, and the shared fields (creator, dates, description). Because it is a record, it can itself be supported, opposed or questioned.</p>
       <p>Grouping several records into one argument, such as a claim with its evidence and the reasoning that connects them, is not covered yet.</p>
 

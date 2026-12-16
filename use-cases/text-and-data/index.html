@@ -4,12 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>MIRA · Text and data: a record and its text</title>
-<meta name="description" content="A MIRA record’s text is an entity of its own, linked from the record’s data. Structure can grow from the text over time (progressive formalization), and the record can be served both as text and as data." />
+<meta name="description" content="Write in your own words first and add structure where it helps, without losing the text: a MIRA record’s text is an entity of its own, linked from the record’s data (progressive formalization)." />
 <link rel="canonical" href="https://mira.science/use-cases/text-and-data/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="MIRA" />
 <meta property="og:title" content="Text and data: a record and its text" />
-<meta property="og:description" content="A MIRA record’s text is an entity of its own, linked from the record’s data. Structure can grow from the text over time (progressive formalization), and the record can be served both as text and as data." />
+<meta property="og:description" content="Write in your own words first and add structure where it helps, without losing the text: a MIRA record’s text is an entity of its own, linked from the record’s data (progressive formalization)." />
 <meta property="og:url" content="https://mira.science/use-cases/text-and-data/" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -214,8 +214,8 @@
     <a class="back" href="/use-cases/"><span class="arr" aria-hidden="true">&larr;</span> All use cases</a>
     <span class="eyebrow">Use case</span>
     <h1>Text and data: a record and its text</h1>
-    <p class="lede">How does a record’s prose relate to its structured fields, and how can a record start as text and become more formal over time?</p>
-    <p class="badges"><span class="badge">Endorsed</span><a class="badge voc" href="http://rdfs.org/sioc/spec/">SIOC</a><a class="badge voc" href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a><a class="badge voc" href="https://essepuntato.it/2008/12/pattern">Pattern ontology</a></p>
+    <p class="lede">I want to write in my own words first and add structure where it helps, without having to formalize everything up front, and without losing what I wrote. My readers want the text; tools and agents want the data.</p>
+    <p class="badges"><span class="badge">Endorsed</span><a class="badge voc" href="https://rdfs.org/sioc/spec/">SIOC</a><a class="badge voc" href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a><a class="badge voc" href="https://essepuntato.it/2008/12/pattern">Pattern ontology</a></p>
   </div>
 </header>
 
@@ -223,7 +223,16 @@
 <article class="post">
   <div class="wrap">
     <div class="post-col">
-      <h2>The model</h2>
+      <h2>Who needs it</h2>
+      <ul>
+        <li><b>Researchers</b> writing notes, drafts, comments and reviews.</li>
+        <li><b>Readers</b>, who want the argument in prose.</li>
+        <li><b>Toolmakers and agents</b>, who need the structure, and need it to stay in step with the text.</li>
+      </ul>
+      <p><b>Today,</b> the choice is between prose that machines cannot use and forms that force structure early. Converting one into the other loses either the nuance or the structure.</p>
+      <p><b>With MIRA,</b> a record keeps its text as an entity of its own next to its structured fields, so structure can be added over time without the text being thrown away.</p>
+
+      <h2>How MIRA supports it</h2>
       <p>A record’s text is an entity of its own. The record’s <code>description</code> links to it: an item with <code>content</code> and <code>format</code> (plain text, Markdown or HTML), held inline or as an external document. So <code>description</code> is not a free-text field: it points at the readable version of the record.</p>
       <p>Because the text is kept apart from the structured fields, a record can start as mostly prose and have parts of it lifted into structured fields later, without the text ever being thrown away. This is <b>progressive formalization</b>: structure grows where it is useful, at the pace of the people writing.</p>
       <p>Keeping the text separate also means a record <i>can</i> be served in two views that mirror each other. Some tools already do this:</p>
@@ -244,7 +253,7 @@
         <thead><tr><th>Term</th><th>From</th><th>Role here</th></tr></thead>
         <tbody>
         <tr><td><code>description</code></td><td><a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a> (MIRA expects an Item)</td><td>Record → its text</td></tr>
-        <tr><td><code>Item, content, format</code></td><td><a href="http://rdfs.org/sioc/spec/">SIOC</a>, <a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a></td><td>The text itself, and its media type</td></tr>
+        <tr><td><code>Item, content, format</code></td><td><a href="https://rdfs.org/sioc/spec/">SIOC</a>, <a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a></td><td>The text itself, and its media type</td></tr>
         <tr><td><code>textRefersToNode</code></td><td><a href="https://mira.science/schema/textRefersToNode/">MIRA base</a></td><td>A text refers to a record</td></tr>
         <tr><td><code>contains, isContainedBy</code></td><td><a href="https://essepuntato.it/2008/12/pattern">Pattern ontology</a></td><td>The structure of a document</td></tr>
         </tbody>

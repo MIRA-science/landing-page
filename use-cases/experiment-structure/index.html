@@ -4,12 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>MIRA · Experiment structure and data</title>
-<meta name="description" content="How MIRA describes what was done in a study and points at the data it produced, using PROV-O and RO-Crate." />
+<meta name="description" content="Show exactly what was done in a study and where its data lives, so others can check or reuse it. Built on PROV-O and RO-Crate." />
 <link rel="canonical" href="https://mira.science/use-cases/experiment-structure/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="MIRA" />
 <meta property="og:title" content="Experiment structure and data" />
-<meta property="og:description" content="How MIRA describes what was done in a study and points at the data it produced, using PROV-O and RO-Crate." />
+<meta property="og:description" content="Show exactly what was done in a study and where its data lives, so others can check or reuse it. Built on PROV-O and RO-Crate." />
 <meta property="og:url" content="https://mira.science/use-cases/experiment-structure/" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -214,7 +214,7 @@
     <a class="back" href="/use-cases/"><span class="arr" aria-hidden="true">&larr;</span> All use cases</a>
     <span class="eyebrow">Use case</span>
     <h1>Experiment structure and data</h1>
-    <p class="lede">What exactly was done in a study, with what inputs, and what data came out of it? The core says <i>that</i> a Study grounds a piece of Evidence; this use case describes the experiment itself and points at the actual data.</p>
+    <p class="lede">I want others to see exactly what was done in a study, with what inputs, and where the data it produced lives, so that they can check the work or reuse the data.</p>
     <p class="badges"><span class="badge">Endorsed</span><span class="badge">Not yet in the schema</span><a class="badge voc" href="https://www.w3.org/TR/prov-o/">PROV-O</a><a class="badge voc" href="https://www.researchobject.org/ro-crate/">RO-Crate</a></p>
   </div>
 </header>
@@ -223,7 +223,17 @@
 <article class="post">
   <div class="wrap">
     <div class="post-col">
-      <h2>Where it attaches to the core</h2>
+      <h2>Who needs it</h2>
+      <ul>
+        <li><b>Researchers</b> who want their methods and data to be checkable, reusable and credited.</li>
+        <li><b>Readers and reviewers</b> who want to go from a claim to the experiment and the data behind it.</li>
+        <li><b>Agents</b> that need the data itself, not a summary of it.</li>
+      </ul>
+      <p><b>Today,</b> a methods section describes what was done in prose, and the data sits in supplementary files or a repository, linked loosely if at all. Getting from a claim to the exact data behind it means reading the paper and searching.</p>
+      <p><b>With MIRA,</b> each piece of evidence points at the activity that produced its data and at the data itself, so a reader or an agent can follow the path from the claim, to the observation, to the experiment, to the file.</p>
+
+      <h2>How MIRA supports it</h2>
+      <p>The core says <i>that</i> a Study grounds a piece of Evidence. This use case describes the experiment itself and points at the actual data:</p>
       <ul>
         <li><b>Study</b> and <b>Protocol</b> are <a href="https://www.w3.org/TR/prov-o/#Activity">PROV-O activities</a>: they take <code>prov:Activity</code> as a mixin. They are the doing, kept apart from the finding.</li>
         <li><b>Evidence</b> <code>observationOriginActivity</code> points at the activity the observation’s data came from.</li>

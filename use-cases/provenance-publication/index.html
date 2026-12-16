@@ -4,12 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>MIRA · Provenance and publication history</title>
-<meta name="description" content="Who posted a MIRA record, where it lives, when it changed, and which publication reported the work behind it: DCMI Terms, SIOC, FOAF and SourceDocument." />
+<meta name="description" content="Know who posted a finding, where it lives, when it changed, and which publication reported the work behind it, and get credit for granular work. Built on DCMI Terms, SIOC, FOAF and SourceDocument." />
 <link rel="canonical" href="https://mira.science/use-cases/provenance-publication/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="MIRA" />
 <meta property="og:title" content="Provenance and publication history" />
-<meta property="og:description" content="Who posted a MIRA record, where it lives, when it changed, and which publication reported the work behind it: DCMI Terms, SIOC, FOAF and SourceDocument." />
+<meta property="og:description" content="Know who posted a finding, where it lives, when it changed, and which publication reported the work behind it, and get credit for granular work. Built on DCMI Terms, SIOC, FOAF and SourceDocument." />
 <meta property="og:url" content="https://mira.science/use-cases/provenance-publication/" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -214,8 +214,8 @@
     <a class="back" href="/use-cases/"><span class="arr" aria-hidden="true">&larr;</span> All use cases</a>
     <span class="eyebrow">Use case</span>
     <h1>Provenance and publication history</h1>
-    <p class="lede">Who posted a record, where does it live, when did it change, and which publication reported the work behind it?</p>
-    <p class="badges"><span class="badge">Endorsed</span><a class="badge voc" href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a><a class="badge voc" href="http://rdfs.org/sioc/spec/">SIOC</a><a class="badge voc" href="https://xmlns.com/foaf/spec/">FOAF</a><a class="badge voc" href="https://schema.org/">schema.org</a></p>
+    <p class="lede">Before I rely on a finding, I want to know who posted it, where it lives, when it changed, and which publication reported the work behind it. When I post one, I want that history kept and my contribution credited.</p>
+    <p class="badges"><span class="badge">Endorsed</span><a class="badge voc" href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a><a class="badge voc" href="https://rdfs.org/sioc/spec/">SIOC</a><a class="badge voc" href="https://xmlns.com/foaf/spec/">FOAF</a><a class="badge voc" href="https://schema.org/">schema.org</a></p>
   </div>
 </header>
 
@@ -223,9 +223,19 @@
 <article class="post">
   <div class="wrap">
     <div class="post-col">
-      <h2>Where it attaches to the core</h2>
+      <h2>Who needs it</h2>
       <ul>
-        <li><b>Every record</b> carries the shared fields that come from here: <code>creator</code>, <code>has_container</code>, <code>content</code> and <code>format</code> from <a href="http://rdfs.org/sioc/spec/">SIOC</a>, and <code>created</code>, <code>modified</code> and <code>title</code> from <a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a>. <a href="/how-the-schema-works.html">How the schema works</a> lists them; this page says where they come from.</li>
+        <li><b>Readers</b>, from researchers to journalists, librarians and policy makers, who judge how far to trust a finding.</li>
+        <li><b>Authors</b> who want credit for a single finding, not only for a whole paper.</li>
+        <li><b>Libraries and research management</b>, who track what a group or a grant produced.</li>
+        <li><b>Agents</b> that must cite their sources.</li>
+      </ul>
+      <p><b>Today,</b> attribution and history attach to a whole paper. A figure or a finding passed along loses who made it and where it was reported, and changes after publication are hard to see.</p>
+      <p><b>With MIRA,</b> every record says who posted it, in which collection, and when it was created and changed. Evidence points at the publication that reported it, and the publication at the study it describes.</p>
+
+      <h2>How MIRA supports it</h2>
+      <ul>
+        <li><b>Every record</b> carries the shared fields that come from here: <code>creator</code>, <code>has_container</code>, <code>content</code> and <code>format</code> from <a href="https://rdfs.org/sioc/spec/">SIOC</a>, and <code>created</code>, <code>modified</code> and <code>title</code> from <a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a>. <a href="/how-the-schema-works.html">How the schema works</a> lists them; this page says where they come from.</li>
         <li><b>Evidence</b> <code>sourceDocument</code> points at a <b>SourceDocument</b>: the paper, preprint or book that reported the observation.</li>
         <li><b>SourceDocument</b> <code>describesActivity</code> points at the study it describes (see <a href="/use-cases/experiment-structure/">Experiment structure and data</a>).</li>
       </ul>
@@ -235,8 +245,8 @@
       <table class="terms">
         <thead><tr><th>Term</th><th>From</th><th>Role here</th></tr></thead>
         <tbody>
-        <tr><td><code>Item, Container, has_container</code></td><td><a href="http://rdfs.org/sioc/spec/">SIOC</a></td><td>A record, and the collection it belongs to: a lab’s space, a project, a notebook</td></tr>
-        <tr><td><code>UserAccount, creator</code></td><td><a href="http://rdfs.org/sioc/spec/">SIOC</a>, <a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a></td><td>The account that posted a record</td></tr>
+        <tr><td><code>Item, Container, has_container</code></td><td><a href="https://rdfs.org/sioc/spec/">SIOC</a></td><td>A record, and the collection it belongs to: a lab’s space, a project, a notebook</td></tr>
+        <tr><td><code>UserAccount, creator</code></td><td><a href="https://rdfs.org/sioc/spec/">SIOC</a>, <a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a></td><td>The account that posted a record</td></tr>
         <tr><td><code>Agent, account, name</code></td><td><a href="https://xmlns.com/foaf/spec/">FOAF</a>, MIRA</td><td>The person, group or software behind an account</td></tr>
         <tr><td><code>created, modified, title</code></td><td><a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a></td><td>Dates and a short name</td></tr>
         <tr><td><code>SourceDocument</code></td><td>MIRA (a <a href="https://schema.org/CreativeWork">schema.org CreativeWork</a>)</td><td>A publication that reports evidence</td></tr>
