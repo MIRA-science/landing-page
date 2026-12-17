@@ -7,7 +7,7 @@
 --
 -- The interest form:
 -- - Anyone can say they would like to join: a name, an email address, what they would like to do with
---   MIRA, and optionally an affiliation and a link. It goes through one function, with the extensions
+--   MIRA, and optionally an affiliation and a link. It goes through one function, with the proposals
 --   page's checks: the spam trap, length limits, and the write limit (it counts as one unit of the
 --   page's "content" writes).
 -- - What people send is kept in a private table no visitor can read. Admins list it and mark each one
@@ -55,16 +55,16 @@ declare
   v_affiliation text;
   v_link text;
 begin
-  perform private.extensions_page_trap(p_trap);
-  v_name := private.extensions_page_text(p_name, 'Your name', 120, true);
-  v_email := private.extensions_page_email(p_email);
+  perform private.proposals_page_trap(p_trap);
+  v_name := private.proposals_page_text(p_name, 'Your name', 120, true);
+  v_email := private.proposals_page_email(p_email);
   if v_email is null then
     raise exception '“Your email” is required.';
   end if;
-  v_interest := private.extensions_page_text(p_interest, 'What you would like to do with MIRA', 2000, true);
-  v_affiliation := private.extensions_page_text(p_affiliation, 'Affiliation', 200, false);
-  v_link := private.extensions_page_link(p_link, 'Link', false);
-  perform private.extensions_page_limit('content', 1);
+  v_interest := private.proposals_page_text(p_interest, 'What you would like to do with MIRA', 2000, true);
+  v_affiliation := private.proposals_page_text(p_affiliation, 'Affiliation', 200, false);
+  v_link := private.proposals_page_link(p_link, 'Link', false);
+  perform private.proposals_page_limit('content', 1);
 
   insert into private.interest_registrations (name, email, affiliation, link, interest)
   values (v_name, v_email, v_affiliation, v_link, v_interest);
@@ -105,7 +105,7 @@ begin
     raise exception 'Choose new, invited, or declined.';
   end if;
   update private.interest_registrations
-     set status = p_status, admin_note = private.extensions_page_text(p_note, 'Note', 2000, false),
+     set status = p_status, admin_note = private.proposals_page_text(p_note, 'Note', 2000, false),
          updated_at = now()
    where id = p_id;
   if not found then

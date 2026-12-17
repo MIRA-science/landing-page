@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MIRA · Proposals</title>
+<meta name="description" content="Proposals for MIRA: the schemas, tools and conventions that would serve its use cases." />
+<link rel="canonical" href="https://mira.science/proposals/" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://vcdkoqpvurrdheyxeduu.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script>
+  /* set theme before first paint to avoid a flash */
+  (function(){
+    try{
+      var stored=localStorage.getItem('mira-theme');
+      var sys=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', stored || (sys?'dark':'light'));
+    }catch(e){document.documentElement.setAttribute('data-theme','light');}
+  })();
+</script>
+<link rel="stylesheet" href="/site.css" />
+<link rel="stylesheet" href="/entries/entries.css" />
+<style>
+  html{scroll-behavior:smooth;scroll-padding-top:82px;-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;font-weight:400;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;transition:background-color .3s ease,color .3s ease}
+  .page-head{padding:52px 0 0}
+  .page-head h1{font-size:38px;line-height:1.12;font-weight:500;letter-spacing:-.028em;color:var(--ink)}
+  .page-head .lede{font-size:18px;line-height:1.55;color:var(--ink-2);max-width:57ch;margin-top:14px}
+  .page-head .aside{font-size:15px;line-height:1.5;color:var(--muted);margin-top:6px;max-width:66ch}
+  .page-head .lede a,.page-head .aside a{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  .page-head .aside a:hover{color:var(--accent-deep);text-decoration-thickness:2px}
+  .props{padding:32px 0 112px;min-height:50vh}
+  @media(max-width:560px){
+    .wrap{padding:0 22px}
+    .page-head{padding-top:36px}
+    .page-head h1{font-size:30px}
+    .page-head .lede{font-size:17px}
+    .props{padding:26px 0 80px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+  }
+  .fine a{text-decoration:underline;text-underline-offset:2px}
+  @media(max-width:560px){
+    .foot-end{text-align:left}
+    .ack{margin-left:0}
+  }
+</style>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="wrap nav-in">
+    <a href="/" class="brand" aria-label="MIRA — home">
+      <svg class="logo" viewBox="0 0 96 24" role="img" aria-label="MIRA" xmlns="http://www.w3.org/2000/svg">
+        <title>MIRA</title>
+        <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <line x1="5" y1="6.5" x2="5" y2="17.5"/>
+          <line x1="5" y1="6.5" x2="17" y2="12"/>
+          <line x1="5" y1="17.5" x2="17" y2="12"/>
+        </g>
+        <g fill="currentColor">
+          <circle cx="5" cy="6.5" r="2.7"/>
+          <circle cx="5" cy="17.5" r="2.7"/>
+          <circle cx="17" cy="12" r="3.4"/>
+        </g>
+        <text x="29" y="17" fill="currentColor" font-size="17" font-weight="600" letter-spacing="0.4">MIRA</text>
+      </svg>
+    </a>
+    <div class="nav-right">
+      <div class="nav-links" id="nav-links">
+        <div class="nav-group"><a href="/#what">What it is</a><div class="nav-sub"><a href="/how-the-schema-works.html">How the schema works</a><a href="/schema/">Full schema</a></div></div>
+        <div class="nav-group"><a href="/#why">Why it matters</a><div class="nav-sub"><a href="/use-cases/">Use cases</a><a href="/proposals/" aria-current="page">Proposals</a></div></div>
+        <a href="/#who">Who's using it</a>
+        <a href="/blog/">Blog</a>
+        <a href="/seminars/">Seminars</a>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Toggle light / dark">
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a href="/#involved" class="nav-cta">Get involved</a>
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+        <svg class="ico-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<header class="page-head">
+  <div class="wrap">
+    <h1>Proposals</h1>
+    <p class="lede">What would serve MIRA's <a href="/use-cases/">use cases</a>: a schema, a tool, a convention, or several.</p>
+    <p class="aside">A schema proposal may point to a pull request in the <a href="https://github.com/MIRA-science/schema">MIRA schema repository</a>, but you can propose without one. To say what you need rather than how to meet it, add a use case on the <a href="/use-cases/#under-discussion">use cases page</a>.</p>
+  </div>
+</header>
+
+<div class="entries" data-entries="proposal">
+<main class="props">
+  <div class="wrap">
+
+    <!-- Shown as it is when JavaScript is off; the script hides it while the lists load. -->
+    <div class="load-box" id="load-box">
+      <p class="load-msg" id="load-msg" role="status">Turn on JavaScript to see the lists.</p>
+      <button class="btn btn-ghost btn-sm" type="button" id="retry" hidden>Try again</button>
+    </div>
+
+    <div id="lists-wrap" hidden>
+      <p class="vh" id="lists-status" role="status"></p>
+      <p class="msg lists-msg" id="lists-msg" role="status"></p>
+
+      <section class="list-sec" id="all-proposals" aria-labelledby="prop-h">
+        <div class="list-head">
+          <h2 class="list-h" id="prop-h">Proposals <span class="count" id="n-prop"></span></h2>
+          <button class="btn btn-primary" type="button" id="add-prop">Add a proposal</button>
+        </div>
+        <p class="list-line">Schemas, tools and conventions proposed in the open, highest stage first. A proposal with a page of its own says so; the pages under <a href="/use-cases/">Use cases</a> describe a use case and the proposals that serve it.</p>
+        <div class="filters" id="filters"></div>
+        <p class="msg panel-msg" id="prop-msg" role="status"></p>
+        <ul class="list" id="prop-list"></ul>
+        <div class="empty" id="prop-empty" hidden><p class="empty-title">Nobody has added a proposal.</p><p class="empty-hint">Add the first one with “Add a proposal”.</p></div>
+      </section>
+
+      <!-- Library admins only -->
+      <section class="list-sec" id="hid-sec" aria-labelledby="hid-h" hidden>
+        <div class="list-head"><h2 class="list-h" id="hid-h" tabindex="-1">Hidden <span class="count" id="n-hid"></span></h2></div>
+        <p class="list-line">Only library admins see this list.</p>
+        <p class="msg panel-msg" id="hid-msg" role="status"></p>
+        <ul class="list hlist" id="hid-list"></ul>
+        <div class="empty" id="hid-empty" hidden><p class="empty-title">Nothing is hidden.</p></div>
+      </section>
+    </div>
+
+  </div>
+</main>
+
+<!-- ADD OR EDIT A PROPOSAL -->
+<dialog class="dlg" id="prop-dlg" aria-labelledby="prop-dlg-h">
+  <form id="prop-form" novalidate>
+    <h2 id="prop-dlg-h">Add a proposal</h2>
+    <div class="hp" aria-hidden="true" inert><input type="text" name="trap" id="x-trap" tabindex="-1" autocomplete="off" aria-hidden="true" /></div>
+    <label class="field"><span>Name</span><input type="text" id="x-name" autocomplete="off" /></label>
+    <label class="field"><span>What it is for</span><textarea id="x-purpose" rows="3"></textarea></label>
+    <fieldset class="field kinds" id="x-kinds">
+      <legend>What it holds</legend>
+      <div class="opts">
+        <label><input type="checkbox" id="x-has-schema" /> A schema</label>
+        <label><input type="checkbox" id="x-has-tool" /> A tool</label>
+        <label><input type="checkbox" id="x-has-convention" /> A convention</label>
+      </div>
+      <span class="hint">A schema adds or changes record types, links or fields; a tool is software that has to exist or change; a convention is guidance on using terms that exist. Tick all that apply.</span>
+    </fieldset>
+    <div class="grid2">
+      <label class="field"><span>Status</span>
+        <select id="x-status">
+          <option value="">Choose one</option>
+          <option value="idea">Idea</option>
+          <option value="experimenting">Experimenting</option>
+          <option value="in_use">In use</option>
+        </select>
+      </label>
+      <label class="field"><span>Your name</span><input type="text" id="x-author" autocomplete="name" /></label>
+    </div>
+
+    <div class="secs">
+      <details class="sec" id="x-sec-details">
+        <summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>Details <span class="count" id="x-n-details"></span><span class="opt">Optional</span></summary>
+        <div class="sec-body">
+          <label class="field"><span>Also known as</span><input type="text" id="x-aka" autocomplete="off" /></label>
+          <label class="field"><span>Field or domain</span><input type="text" id="x-field" autocomplete="off" /></label>
+          <div class="grid2">
+            <label class="field"><span>Version</span><input type="text" id="x-version" autocomplete="off" /></label>
+            <label class="field"><span>Compared against</span><input type="text" id="x-compared" autocomplete="off" /><span class="hint">The version of MIRA's core you compared it with.</span></label>
+          </div>
+          <label class="field"><span>How it relates to the core</span><textarea id="x-relation" rows="3"></textarea></label>
+          <label class="field"><span>Who to talk to</span><input type="text" id="x-contact" autocomplete="off" /></label>
+          <label class="field" id="x-email-wrap"><span>Your email <em>(never shown)</em></span><input type="email" id="x-email" autocomplete="email" /></label>
+        </div>
+      </details>
+      <details class="sec" id="x-sec-schema" hidden>
+        <summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>The schema <span class="count" id="x-n-schema"></span><span class="opt">Optional</span></summary>
+        <div class="sec-body">
+          <p class="sec-hint">What it is written in and where it lives. A pull request is welcome, not required. Unticking “A schema” removes these and the mapping when you save.</p>
+          <label class="field"><span>Written as</span><input type="text" id="x-written" autocomplete="off" /><span class="hint">For example LinkML, JSON-LD, or AT Protocol lexicons.</span></label>
+          <label class="field"><span>Repository</span><input type="url" id="x-repository" inputmode="url" autocomplete="off" placeholder="https://" /></label>
+          <div class="grid2">
+            <label class="field"><span>Branch</span><input type="text" id="x-branch" autocomplete="off" /></label>
+            <label class="field"><span>Commit</span><input type="text" id="x-commit" autocomplete="off" spellcheck="false" /><span class="hint">The commit hash it was compared at.</span></label>
+          </div>
+          <label class="field"><span>Pull request</span><input type="url" id="x-pull-request" inputmode="url" autocomplete="off" placeholder="https://" /></label>
+        </div>
+      </details>
+      <details class="sec" id="x-sec-links">
+        <summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>Links <span class="count" id="x-n-links"></span><span class="opt">Optional</span></summary>
+        <div class="sec-body">
+          <p class="sec-hint">For example your code, a demo, documentation, or a discussion.</p>
+          <ol class="l-list" id="x-links"></ol>
+          <button class="btn btn-ghost btn-sm" type="button" id="x-add-link">Add a link</button>
+        </div>
+      </details>
+      <details class="sec" id="x-sec-rows" hidden>
+        <summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>Mapping to the core <span class="count" id="x-n-rows"></span><span class="opt">Optional</span></summary>
+        <!-- With rows: the rows, then "Add a row" and "Paste rows". Without: the paste box, with "Add a row"
+             beside "Add these rows". The script moves "Add a row" between the two places. -->
+        <div class="sec-body">
+          <p class="sec-hint">What the schema uses from the core, and what it adds or changes.</p>
+          <ol class="r-list" id="x-rows"></ol>
+          <div class="r-actions" id="x-row-actions" hidden>
+            <button class="btn btn-ghost btn-sm" type="button" id="x-paste-open" aria-expanded="false" aria-controls="x-paste-box">Paste rows</button>
+          </div>
+          <div class="paste-box" id="x-paste-box">
+            <label class="field"><span>One row per line: name | kind | uses, adds, or changes | core term | note</span><textarea id="x-paste" rows="4" spellcheck="false"></textarea></label>
+            <div class="paste-go" id="x-paste-actions">
+              <button class="btn btn-ghost btn-sm" type="button" id="x-paste-go">Add these rows</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="x-add-row">Add a row</button>
+            </div>
+          </div>
+          <p class="msg" id="x-paste-msg" role="status"></p>
+          <p class="vh" id="x-ed-status" role="status"></p>
+        </div>
+      </details>
+    </div>
+
+    <p class="fine-print">Your name and what you write show on this page at once. Your email is never shown. <a href="/privacy/#proposals">What we keep</a></p>
+    <p class="msg" id="prop-form-msg" role="status"></p>
+    <div class="dlg-actions">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" id="prop-go">Add the proposal</button>
+    </div>
+  </form>
+</dialog>
+
+
+<!-- EDIT A COMMENT (admins) -->
+<dialog class="dlg" id="cm-dlg" aria-labelledby="cm-dlg-h">
+  <form id="cm-form" novalidate>
+    <h2 id="cm-dlg-h">Edit the comment</h2>
+    <label class="field"><span>Name</span><input type="text" id="c-author" autocomplete="off" /></label>
+    <label class="field"><span>Comment</span><textarea id="c-body" rows="4"></textarea></label>
+    <p class="msg" id="cm-form-msg" role="status"></p>
+    <div class="dlg-actions">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" id="cm-go">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<template id="tpl-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7"/></svg></template>
+<template id="tpl-chev"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></template>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 96 24" role="img" aria-label="MIRA" xmlns="http://www.w3.org/2000/svg">
+          <title>MIRA</title>
+          <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <line x1="5" y1="6.5" x2="5" y2="17.5"/>
+            <line x1="5" y1="6.5" x2="17" y2="12"/>
+            <line x1="5" y1="17.5" x2="17" y2="12"/>
+          </g>
+          <g fill="currentColor">
+            <circle cx="5" cy="6.5" r="2.7"/>
+            <circle cx="5" cy="17.5" r="2.7"/>
+            <circle cx="17" cy="12" r="3.4"/>
+          </g>
+          <text x="29" y="17" fill="currentColor" font-size="17" font-weight="600" letter-spacing="0.4">MIRA</text>
+        </svg>
+      </div>
+      <p class="tg">Modular Interoperable Research Attribution. An open architecture for collaborative research communication.</p>
+    </div>
+    <div class="foot-end">
+      <p class="ack">With thanks to <a href="https://elifepathways.org" target="_blank" rel="noopener">eLife Pathways</a> for their review</p>
+      <p class="fine">© 2026 MIRA · <a href="/privacy/">Privacy</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const nav=document.getElementById('nav');
+  addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>8),{passive:true});
+
+  /* phone menu */
+  (function(){
+    const btn=document.getElementById('menu-toggle');
+    const links=document.getElementById('nav-links');
+    function set(open){
+      nav.classList.toggle('open',open);
+      btn.setAttribute('aria-expanded',String(open));
+      btn.setAttribute('aria-label',open?'Close menu':'Open menu');
+    }
+    btn.addEventListener('click',()=>set(!nav.classList.contains('open')));
+    links.addEventListener('click',e=>{if(e.target.closest('a'))set(false);});
+    addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){set(false);btn.focus();}});
+    matchMedia('(min-width:901px)').addEventListener('change',e=>{if(e.matches)set(false);});
+  })();
+
+  /* theme toggle */
+  (function(){
+    const root=document.documentElement;
+    const btn=document.getElementById('theme-toggle');
+    function sync(){
+      const dark=root.getAttribute('data-theme')==='dark';
+      btn.setAttribute('aria-pressed',String(dark));
+      btn.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');
+    }
+    sync();
+    btn.addEventListener('click',()=>{
+      const next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+      root.setAttribute('data-theme',next);
+      try{localStorage.setItem('mira-theme',next);}catch(e){}
+      sync();
+    });
+  })();
+</script>
+<script src="/entries/entries.js"></script>
+</body>
+</html>
