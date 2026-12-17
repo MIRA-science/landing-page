@@ -65,6 +65,9 @@
 .entries .status-in_use,.entries .status-endorsed{color:var(--accent)}
 .entries .status-rejected{color:var(--danger)}
 .entries .status-duplicate{color:var(--muted)}
+/* Who sees it: members only (or the author's browser), or changes the public does not see yet */
+.entries .vis{font-size:12.5px;line-height:1.6;font-weight:500;color:var(--ink-2);border:1px dashed color-mix(in srgb,var(--ink-2) 45%,transparent);border-radius:999px;padding:0 8px;white-space:nowrap}
+.entries .act.sponsor[aria-pressed="true"]{color:var(--accent);font-weight:600}
 /* What a proposal holds, beside its name */
 .entries .pills{display:inline-flex;flex-wrap:wrap;gap:4px}
 .entries .pill{font-size:12px;line-height:1.55;font-weight:500;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:0 8px;white-space:nowrap}
@@ -179,6 +182,7 @@
 .entries .dlg{border:1px solid var(--line);border-radius:14px;background:var(--card-bg);color:var(--ink);width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 48px);margin:auto;padding:28px 30px 24px}
 .entries .dlg::backdrop{background:rgba(6,16,12,.55)}
 .entries .dlg h2{font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.015em;margin-bottom:20px}
+.entries .dlg .dlg-note{margin:-8px 0 20px;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
 .entries .dlg .msg{margin-top:12px}
 .entries .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
 .entries .secs{margin:4px 0 18px}
