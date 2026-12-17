@@ -2,18 +2,23 @@
 -- apart from whether it is hidden.
 --
 -- Stages:
--- - draft:     still being written. Seen by its owner and the admins; by all members once its owner
---              shares it with them, or once a member sponsors it. A draft proposal may leave its kinds
---              (schema, tool, convention) unticked; every other proposal holds at least one.
--- - proposed:  submitted for the group to consider; what the page's forms make, as before. Seen by everyone.
--- - endorsed:  the group endorses it. Seen by everyone.
+-- - draft:     still being written. Seen by its owner and the admins only. A draft proposal may leave its
+--              kinds (schema, tool, convention) unticked; every other proposal holds at least one.
+-- - proposed:  submitted for the group to consider; what the page's forms make, as before. Seen by members
+--              (signed in), by the admins, by its owner, and by whoever holds its edit key (the browser that
+--              added it without an account; see the *_for functions below).
+-- - endorsed:  the group endorses it. Seen by everyone, signed in or not.
 --              An endorsed proposal that holds a schema says whether that schema goes into the core
 --              (proposal_schema.in_core true) or stays an endorsed extension (false); in_core is null
 --              until then. Whether a use case needs the core, an extension, a tool or a convention is not
 --              stored on it: it follows from the proposals that cover it.
--- - rejected:  considered and declined, with a reason. Seen by everyone; pages show these on their own.
--- - duplicate: the same as another entry of its kind (duplicate_of). Seen by everyone; pages show these
---              on their own.
+-- - rejected:  considered and declined, with a reason. Seen as a proposed entry is: a members' discussion
+--              does not become public because it was declined.
+-- - duplicate: the same as another entry of its kind (duplicate_of). Seen as a proposed entry is.
+--
+-- Visitors who are none of the above see an entry only once it is published, at its published version:
+-- see 20261217120000_entry_publishing.sql, which also makes rejected and duplicate entries public when
+-- they had been published, and lets endorsing publish.
 --
 -- Apart from its stage, an entry may have a page written by hand on the site (page_url), at any stage;
 -- an admin sets it with set_entry_page. A use case and a proposal may share a page (the pages under
@@ -27,25 +32,18 @@
 -- Each move is logged (entry_stage_changes, read by members). A move is not a change of content: it
 -- makes no version and leaves updated_at alone.
 --
--- Sharing and sponsoring are two things:
--- - Sharing (shared_with_members) only says who sees a draft: its owner or an admin shares it with all
---   members, or stops sharing it. A member who adds a use case draft directly may share it at once.
--- - Sponsoring is vouching: any member can sponsor a draft or a proposal they can see, except its owner.
---   A sponsored proposal is "under consideration"; a sponsored draft is seen by all members, shared or not
---   (so the imported map drafts need only a sponsor).
+-- Sponsoring is members' backing: any member can sponsor a proposed entry, except its owner, as a signal
+-- toward endorsing it. It does not change who sees the entry.
 --
 -- A proposal's tool: a proposal that holds a tool may name it in the adoption map's tools (tool_id, added
 -- by the map). Members set it directly, as they set the map's other columns; unticking the tool clears it.
--- The map's own proposals (its tool coverage) are drafts, like its use cases, until a member sponsors them.
 --
 -- What does not change: hidden stays the admins' moderation flag, apart from the stage (hidden means
 -- "does not belong here"; rejected means "considered and declined"). Versions, thumbs up, comments, edit
 -- keys and owners work as before, on the entries the visitor can see. The views keep their columns, in
 -- the same order, and add the lifecycle's at the end.
 --
--- The adoption map's imported use cases become drafts. They are seen by admins only until a member
--- sponsors them: once this has run, an admin runs, in the SQL editor,
---   select private.sponsor_map_drafts('<the sponsoring member''s user_id>');
+-- The adoption map's imported use cases and proposals stay proposed: members see them, visitors do not.
 
 -- Stage ---------------------------------------------------------------------------------------------
 
@@ -55,7 +53,6 @@ alter table public.use_cases
   add column stage_reason text check (char_length(stage_reason) <= 2000),
   add column duplicate_of uuid references public.use_cases (id) on delete set null,
   add column stage_changed_at timestamptz,
-  add column shared_with_members boolean not null default false,
   -- The member who added it, when one did: so that they see their new draft before its owner is recorded
   -- (an insert returns the row before the trigger that records the owner has run).
   add column added_by uuid default private.current_member_id() references public.members (user_id) on delete set null,
@@ -77,7 +74,6 @@ alter table public.proposals
   add column stage_reason text check (char_length(stage_reason) <= 2000),
   add column duplicate_of uuid references public.proposals (id) on delete set null,
   add column stage_changed_at timestamptz,
-  add column shared_with_members boolean not null default false,
   add column added_by uuid default private.current_member_id() references public.members (user_id) on delete set null,
   -- The proposal's page on the site, written by hand; it may be the page of a use case it covers.
   add column page_url text
@@ -149,44 +145,55 @@ create table public.entry_stage_changes (
 create index entry_stage_changes_proposal_idx on public.entry_stage_changes (proposal_id, changed_at);
 create index entry_stage_changes_use_case_idx on public.entry_stage_changes (use_case_id, changed_at);
 
--- The imported map use cases and proposals are drafts.
-update public.use_cases set stage = 'draft' where author_name = 'MIRA adoption map';
-update public.proposals set stage = 'draft' where author_name = 'MIRA adoption map';
-
 -- Who sees an entry --------------------------------------------------------------------------------------
 -- Leaves hidden to the callers, which treat it as before (the views leave hidden entries out for
 -- everyone; the use_cases policy lets admins read them).
 
-create function private.entry_visible(p_proposal_id uuid, p_use_case_id uuid, p_stage text, p_added_by uuid,
-                                      p_shared boolean)
+-- Whether the edit keys a visitor gave (mira.entry_keys, a JSON array of keys set by the *_for functions
+-- below for one request) include this entry's. The keys are checked against their hashes, so a key that
+-- is not the entry's own shows nothing.
+create function private.entry_key_given(p_proposal_id uuid, p_use_case_id uuid)
   returns boolean
   language sql stable security definer set search_path = ''
 as $$
-  select p_stage <> 'draft'
+  select coalesce(current_setting('mira.entry_keys', true), '') not in ('', '[]')
+     and exists (select 1
+                   from private.proposals_page_secrets s,
+                        jsonb_array_elements_text(current_setting('mira.entry_keys', true)::jsonb) k(key)
+                  where (s.proposal_id = p_proposal_id or s.use_case_id = p_use_case_id)
+                    and s.edit_key_hash = private.proposals_page_hash(k.key));
+$$;
+
+-- Endorsed entries: everyone. Drafts: their owner (or the member who added one, until its owner is
+-- recorded) and admins. Any other stage: members and admins, its owner, and whoever gave its edit key.
+create function private.entry_visible(p_proposal_id uuid, p_use_case_id uuid, p_stage text, p_added_by uuid)
+  returns boolean
+  language sql stable security definer set search_path = ''
+as $$
+  select p_stage = 'endorsed'
       or coalesce(private.is_library_admin(), false)
+      or (p_stage <> 'draft' and coalesce(private.is_member(), false))
       or exists (select 1 from private.entry_owners o
                   where (o.proposal_id = p_proposal_id or o.use_case_id = p_use_case_id)
                     and o.owner_id = private.current_member_id())
       or (not exists (select 1 from private.entry_owners o
                        where o.proposal_id = p_proposal_id or o.use_case_id = p_use_case_id)
           and p_added_by = private.current_member_id())
-      or (coalesce(private.is_member(), false)
-          and (p_shared or exists (select 1 from public.entry_sponsors s
-                                    where s.proposal_id = p_proposal_id or s.use_case_id = p_use_case_id)));
+      or (p_stage <> 'draft' and private.entry_key_given(p_proposal_id, p_use_case_id));
 $$;
 
-create function private.use_case_visible(p_id uuid, p_stage text, p_added_by uuid, p_shared boolean)
+create function private.use_case_visible(p_id uuid, p_stage text, p_added_by uuid)
   returns boolean
   language sql stable security definer set search_path = ''
 as $$
-  select private.entry_visible(null, p_id, p_stage, p_added_by, p_shared);
+  select private.entry_visible(null, p_id, p_stage, p_added_by);
 $$;
 
-create function private.proposal_visible(p_id uuid, p_stage text, p_added_by uuid, p_shared boolean)
+create function private.proposal_visible(p_id uuid, p_stage text, p_added_by uuid)
   returns boolean
   language sql stable security definer set search_path = ''
 as $$
-  select private.entry_visible(p_id, null, p_stage, p_added_by, p_shared);
+  select private.entry_visible(p_id, null, p_stage, p_added_by);
 $$;
 
 -- The same for an entry by id (one of the two), hidden ones left to admins.
@@ -197,15 +204,15 @@ as $$
   select exists (select 1 from public.proposals e
                   where e.id = p_proposal_id
                     and (not e.hidden or coalesce(private.is_library_admin(), false))
-                    and private.proposal_visible(e.id, e.stage, e.added_by, e.shared_with_members))
+                    and private.proposal_visible(e.id, e.stage, e.added_by))
       or exists (select 1 from public.use_cases u
                   where u.id = p_use_case_id
                     and (not u.hidden or coalesce(private.is_library_admin(), false))
-                    and private.use_case_visible(u.id, u.stage, u.added_by, u.shared_with_members));
+                    and private.use_case_visible(u.id, u.stage, u.added_by));
 $$;
 
-revoke execute on function private.entry_visible, private.use_case_visible, private.proposal_visible,
-  private.may_see_entry from public, anon, authenticated;
+revoke execute on function private.entry_key_given, private.entry_visible, private.use_case_visible,
+  private.proposal_visible, private.may_see_entry from public, anon, authenticated;
 -- The views call these with the visitor's rights, so signed-out visitors need them too.
 grant execute on function private.entry_visible, private.use_case_visible, private.proposal_visible
   to anon, authenticated;
@@ -222,12 +229,12 @@ begin
   end if;
   if p_proposal_id is not null
      and not exists (select 1 from public.proposals
-                      where id = p_proposal_id and not hidden and private.proposal_visible(id, stage, added_by, shared_with_members)) then
+                      where id = p_proposal_id and not hidden and private.proposal_visible(id, stage, added_by)) then
     raise exception 'That entry is no longer listed. Reload the page.';
   end if;
   if p_use_case_id is not null
      and not exists (select 1 from public.use_cases
-                      where id = p_use_case_id and not hidden and private.use_case_visible(id, stage, added_by, shared_with_members)) then
+                      where id = p_use_case_id and not hidden and private.use_case_visible(id, stage, added_by)) then
     raise exception 'That entry is no longer listed. Reload the page.';
   end if;
 end;
@@ -241,24 +248,24 @@ drop policy "Members can read" on public.use_cases;
 create policy "Members can read" on public.use_cases for select to authenticated
   using ((select private.is_member())
          and (not hidden or (select private.is_library_admin()))
-         and private.use_case_visible(id, stage, added_by, shared_with_members));
+         and private.use_case_visible(id, stage, added_by));
 drop policy "Members can change the map" on public.use_cases;
 create policy "Members can change the map" on public.use_cases for update to authenticated
   using ((select private.is_member())
          and (not hidden or (select private.is_library_admin()))
-         and private.use_case_visible(id, stage, added_by, shared_with_members))
+         and private.use_case_visible(id, stage, added_by))
   with check ((select private.is_member()));
-grant insert (stage, shared_with_members) on public.use_cases to authenticated;
+grant insert (stage) on public.use_cases to authenticated;
 drop policy "Members can read" on public.proposals;
 create policy "Members can read" on public.proposals for select to authenticated
   using ((select private.is_member())
          and (not hidden or (select private.is_library_admin()))
-         and private.proposal_visible(id, stage, added_by, shared_with_members));
+         and private.proposal_visible(id, stage, added_by));
 drop policy "Members can change the map" on public.proposals;
 create policy "Members can change the map" on public.proposals for update to authenticated
   using ((select private.is_member())
          and (not hidden or (select private.is_library_admin()))
-         and private.proposal_visible(id, stage, added_by, shared_with_members))
+         and private.proposal_visible(id, stage, added_by))
   with check ((select private.is_member()));
 
 create function private.use_cases_check_new_stage() returns trigger
@@ -394,35 +401,7 @@ begin
 end;
 $$;
 
--- Share a draft with all members (p_on true), or stop sharing it, as its owner or an admin.
-create function public.share_entry(p_kind text, p_id uuid, p_on boolean)
-  returns jsonb
-  language plpgsql volatile security definer set search_path = ''
-as $$
-declare
-  v_ext uuid;
-  v_uc uuid;
-begin
-  if p_on is null then
-    raise exception 'Say whether to share or not.';
-  end if;
-  select o_proposal_id, o_use_case_id into v_ext, v_uc from private.entry_owner_target(p_kind, p_id);
-  if not (coalesce(private.is_library_admin(), false)
-          or exists (select 1 from private.entry_owners o
-                      where (o.proposal_id = v_ext or o.use_case_id = v_uc)
-                        and o.owner_id = private.current_member_id())) then
-    raise exception 'Only the entry''s owner or an admin can share it.';
-  end if;
-  if v_ext is not null then
-    update public.proposals set shared_with_members = p_on where id = p_id;
-  else
-    update public.use_cases set shared_with_members = p_on where id = p_id;
-  end if;
-  return jsonb_build_object('id', p_id, 'shared_with_members', p_on);
-end;
-$$;
-
--- Sponsor an entry (p_on true), or stop sponsoring it (false), as the signed-in member.
+-- Sponsor a proposed entry (p_on true), or stop sponsoring it (false), as the signed-in member.
 create function public.sponsor_entry(p_kind text, p_id uuid, p_on boolean)
   returns jsonb
   language plpgsql volatile security definer set search_path = ''
@@ -452,8 +431,8 @@ begin
   if p_on then
     select coalesce((select stage from public.proposals where id = v_ext),
                     (select stage from public.use_cases where id = v_uc)) into v_stage;
-    if v_stage not in ('draft', 'proposed') then
-      raise exception 'Only drafts and proposals can be sponsored.';
+    if v_stage <> 'proposed' then
+      raise exception 'Only a proposed entry can be sponsored.';
     end if;
     if exists (select 1 from private.entry_owners o
                 where (o.proposal_id = v_ext or o.use_case_id = v_uc) and o.owner_id = v_me) then
@@ -467,33 +446,6 @@ begin
   end if;
   return jsonb_build_object('id', p_id, 'sponsored', p_on,
     'sponsor_count', (select count(*) from public.entry_sponsors where proposal_id = v_ext or use_case_id = v_uc));
-end;
-$$;
-
--- For an admin, in the SQL editor: p_member sponsors every imported map draft (use case or proposal) that
--- has no sponsor yet. Returns how many it sponsored.
-create function private.sponsor_map_drafts(p_member uuid)
-  returns integer
-  language plpgsql volatile set search_path = ''
-as $$
-declare
-  v_member uuid;
-  v_count integer;
-begin
-  select coalesce(m.alias_of, m.user_id) into v_member from public.members m where m.user_id = p_member;
-  if v_member is null then
-    raise exception 'That person is not a member.';
-  end if;
-  insert into public.entry_sponsors (use_case_id, member_id)
-  select u.id, v_member from public.use_cases u
-   where u.author_name = 'MIRA adoption map' and u.stage = 'draft'
-     and not exists (select 1 from public.entry_sponsors s where s.use_case_id = u.id);
-  get diagnostics v_count = row_count;
-  insert into public.entry_sponsors (proposal_id, member_id)
-  select e.id, v_member from public.proposals e
-   where e.author_name = 'MIRA adoption map' and e.stage = 'draft'
-     and not exists (select 1 from public.entry_sponsors s where s.proposal_id = e.id);
-  return v_count;
 end;
 $$;
 
@@ -528,12 +480,10 @@ begin
 end;
 $$;
 
-revoke execute on function public.set_entry_stage, public.set_entry_page, public.share_entry, public.sponsor_entry,
-  private.sponsor_map_drafts
+revoke execute on function public.set_entry_stage, public.set_entry_page, public.sponsor_entry
   from public, anon, authenticated;
 grant execute on function public.set_entry_stage to anon, authenticated;
-grant execute on function public.set_entry_page to authenticated;
-grant execute on function public.share_entry, public.sponsor_entry to authenticated;
+grant execute on function public.set_entry_page, public.sponsor_entry to authenticated;
 
 -- What visitors read ------------------------------------------------------------------------------------
 -- The views keep their columns and order, add the lifecycle's at the end, and leave out the entries the
@@ -561,7 +511,7 @@ select
                  from public.use_case_rows p
                  join public.use_cases u on u.id = p.use_case_id
                 where p.proposal_id = r.proposal_id and p.row_id = r.id   -- both, so use_case_rows_row_idx applies
-                  and not u.hidden and private.use_case_visible(u.id, u.stage, u.added_by, u.shared_with_members)), '[]'::jsonb))
+                  and not u.hidden and private.use_case_visible(u.id, u.stage, u.added_by)), '[]'::jsonb))
            order by r.sort_order)
       from public.proposal_rows r
      where r.proposal_id = e.id
@@ -571,23 +521,22 @@ select
       from public.proposal_use_cases l
       cross join lateral (select u.id, u.title, u.created_at, u.page_url from public.use_cases u
                            where u.id = l.use_case_id and not u.hidden
-                             and private.use_case_visible(u.id, u.stage, u.added_by, u.shared_with_members) offset 0) u
+                             and private.use_case_visible(u.id, u.stage, u.added_by) offset 0) u
      where l.proposal_id = e.id
   ), '[]'::jsonb) as use_cases,
   (select count(*) from public.supports s where s.proposal_id = e.id and s.version_no <> e.version_no)::integer as earlier_support_count,
   e.version_no,
   e.stage, e.stage_reason,
   (select d.id from public.proposals d
-    where d.id = e.duplicate_of and not d.hidden and private.proposal_visible(d.id, d.stage, d.added_by, d.shared_with_members)) as duplicate_of,
+    where d.id = e.duplicate_of and not d.hidden and private.proposal_visible(d.id, d.stage, d.added_by)) as duplicate_of,
   e.stage_changed_at,
   (select count(*) from public.entry_sponsors s where s.proposal_id = e.id)::integer as sponsor_count,
-  e.shared_with_members,
   ps.in_core,
   (select jsonb_build_object('id', t.id, 'name', t.name) from public.tools t where t.id = e.tool_id) as tool,
   e.page_url
 from public.proposals e
 left join public.proposal_schema ps on ps.proposal_id = e.id
-where not e.hidden and private.proposal_visible(e.id, e.stage, e.added_by, e.shared_with_members);
+where not e.hidden and private.proposal_visible(e.id, e.stage, e.added_by);
 
 create or replace view public.use_cases_shown with (security_invoker = false, security_barrier = true) as
 select
@@ -606,29 +555,28 @@ select
       from public.proposal_use_cases l
       cross join lateral (select e.id, e.name, e.page_url from public.proposals e
                            where e.id = l.proposal_id and not e.hidden
-                             and private.proposal_visible(e.id, e.stage, e.added_by, e.shared_with_members) offset 0) e
+                             and private.proposal_visible(e.id, e.stage, e.added_by) offset 0) e
      where l.use_case_id = u.id
   ), '[]'::jsonb) as proposals,
   (select count(*) from public.supports s where s.use_case_id = u.id and s.version_no <> u.version_no)::integer as earlier_support_count,
   u.version_no,
   u.stage, u.stage_reason,
   (select d.id from public.use_cases d
-    where d.id = u.duplicate_of and not d.hidden and private.use_case_visible(d.id, d.stage, d.added_by, d.shared_with_members)) as duplicate_of,
+    where d.id = u.duplicate_of and not d.hidden and private.use_case_visible(d.id, d.stage, d.added_by)) as duplicate_of,
   u.stage_changed_at,
   (select count(*) from public.entry_sponsors s where s.use_case_id = u.id)::integer as sponsor_count,
-  u.shared_with_members,
   u.page_url
 from public.use_cases u
-where not u.hidden and private.use_case_visible(u.id, u.stage, u.added_by, u.shared_with_members);
+where not u.hidden and private.use_case_visible(u.id, u.stage, u.added_by);
 
 create or replace view public.comments_shown with (security_invoker = false, security_barrier = true) as
 select c.id, c.proposal_id, c.use_case_id, c.body, c.author_name, c.created_at, c.updated_at
 from public.comments c
 where not c.hidden
   and (c.proposal_id is null or exists (select 1 from public.proposals e where e.id = c.proposal_id and not e.hidden
-                                                                         and private.proposal_visible(e.id, e.stage, e.added_by, e.shared_with_members)))
+                                                                         and private.proposal_visible(e.id, e.stage, e.added_by)))
   and (c.use_case_id is null or exists (select 1 from public.use_cases u where u.id = c.use_case_id and not u.hidden
-                                                                          and private.use_case_visible(u.id, u.stage, u.added_by, u.shared_with_members)));
+                                                                          and private.use_case_visible(u.id, u.stage, u.added_by)));
 
 -- The map: the same rule, for the use cases and for the ones they link to.
 create or replace view public.use_case_map with (security_invoker = false, security_barrier = true) as
@@ -642,23 +590,23 @@ select
              where j.use_case_id = u.id), '[]'::jsonb) as also_used_by,
   coalesce((select jsonb_agg(j.composed_of_id order by j.position, j.composed_of_id)
               from public.use_case_composed_of j join public.use_cases c on c.id = j.composed_of_id
-             where j.use_case_id = u.id and not c.hidden and private.use_case_visible(c.id, c.stage, c.added_by, c.shared_with_members)), '[]'::jsonb) as composed_of,
+             where j.use_case_id = u.id and not c.hidden and private.use_case_visible(c.id, c.stage, c.added_by)), '[]'::jsonb) as composed_of,
   coalesce((select jsonb_agg(j.process_id order by j.process_id) from public.use_case_processes j
              where j.use_case_id = u.id), '[]'::jsonb) as processes,
   coalesce((select jsonb_agg(j.depends_on_id order by j.depends_on_id)
               from public.use_case_depends_on j join public.use_cases c on c.id = j.depends_on_id
-             where j.use_case_id = u.id and not c.hidden and private.use_case_visible(c.id, c.stage, c.added_by, c.shared_with_members)), '[]'::jsonb) as depends_on,
+             where j.use_case_id = u.id and not c.hidden and private.use_case_visible(c.id, c.stage, c.added_by)), '[]'::jsonb) as depends_on,
   (select count(*) from public.proposal_use_cases l join public.proposals p on p.id = l.proposal_id
     where l.use_case_id = u.id and p.has_tool and p.status = 'in_use' and not p.hidden and p.stage not in ('rejected', 'duplicate'))::integer as tools_now,
   not exists (select 1 from public.proposal_use_cases l join public.proposals p on p.id = l.proposal_id
                where l.use_case_id = u.id and p.has_tool and p.status = 'in_use' and not p.hidden and p.stage not in ('rejected', 'duplicate')) as gap,
   u.stage, u.stage_reason,
   (select d.id from public.use_cases d
-    where d.id = u.duplicate_of and not d.hidden and private.use_case_visible(d.id, d.stage, d.added_by, d.shared_with_members)) as duplicate_of,
+    where d.id = u.duplicate_of and not d.hidden and private.use_case_visible(d.id, d.stage, d.added_by)) as duplicate_of,
   (select count(*) from public.entry_sponsors s where s.use_case_id = u.id)::integer as sponsor_count,
-  u.goal, u.gap as gap_text, u.version_no, u.shared_with_members, u.page_url
+  u.goal, u.gap as gap_text, u.version_no, u.page_url
 from public.use_cases u
-where not u.hidden and private.use_case_visible(u.id, u.stage, u.added_by, u.shared_with_members);
+where not u.hidden and private.use_case_visible(u.id, u.stage, u.added_by);
 
 -- Processes: proposals that were rejected or are duplicates no longer count.
 create or replace view public.process_status with (security_invoker = false, security_barrier = true) as
@@ -673,14 +621,68 @@ select pr.id, pr.name,
 create or replace view public.entries_by_members with (security_invoker = false, security_barrier = true) as
 select 'proposal'::text as kind, o.proposal_id as id
   from private.entry_owners o join public.proposals e on e.id = o.proposal_id
- where not e.hidden and private.proposal_visible(e.id, e.stage, e.added_by, e.shared_with_members)
+ where not e.hidden and private.proposal_visible(e.id, e.stage, e.added_by)
 union all
 select 'use_case', o.use_case_id
   from private.entry_owners o join public.use_cases u on u.id = o.use_case_id
- where not u.hidden and private.use_case_visible(u.id, u.stage, u.added_by, u.shared_with_members);
+ where not u.hidden and private.use_case_visible(u.id, u.stage, u.added_by);
 
 -- The same rights on the views as before.
 revoke all on public.proposals_shown, public.use_cases_shown, public.comments_shown, public.use_case_map,
   public.process_status, public.entries_by_members from public, anon, authenticated;
 grant select on public.proposals_shown, public.use_cases_shown, public.comments_shown, public.use_case_map,
   public.process_status, public.entries_by_members to anon, authenticated;
+
+-- For a visitor who added entries without an account: the lists as they would read them, plus the entries
+-- whose edit keys their browser holds (p_keys: a JSON array of at most 100 keys; anything else counts as
+-- none). The keys hold for this request only. PostgREST filters and orders the result as it does a view's.
+-- They run with their owner's rights, as the views do; who is asking still comes from the request.
+create function private.entry_keys_set(p_keys jsonb)
+  returns void
+  language plpgsql volatile set search_path = ''
+as $$
+begin
+  perform set_config('mira.entry_keys',
+    case when jsonb_typeof(p_keys) = 'array' and jsonb_array_length(p_keys) <= 100
+              and not exists (select 1 from jsonb_array_elements(p_keys) k where jsonb_typeof(k) <> 'string')
+         then p_keys::text else '[]' end,
+    true);
+end;
+$$;
+revoke execute on function private.entry_keys_set from public, anon, authenticated;
+grant execute on function private.entry_keys_set to anon, authenticated;
+
+create function public.proposals_shown_for(p_keys jsonb)
+  returns setof public.proposals_shown
+  language plpgsql volatile security definer set search_path = ''
+as $$
+begin
+  perform private.entry_keys_set(p_keys);
+  return query select * from public.proposals_shown;
+end;
+$$;
+
+create function public.use_cases_shown_for(p_keys jsonb)
+  returns setof public.use_cases_shown
+  language plpgsql volatile security definer set search_path = ''
+as $$
+begin
+  perform private.entry_keys_set(p_keys);
+  return query select * from public.use_cases_shown;
+end;
+$$;
+
+create function public.comments_shown_for(p_keys jsonb)
+  returns setof public.comments_shown
+  language plpgsql volatile security definer set search_path = ''
+as $$
+begin
+  perform private.entry_keys_set(p_keys);
+  return query select * from public.comments_shown;
+end;
+$$;
+
+revoke execute on function public.proposals_shown_for, public.use_cases_shown_for, public.comments_shown_for
+  from public;
+grant execute on function public.proposals_shown_for, public.use_cases_shown_for, public.comments_shown_for
+  to anon, authenticated;

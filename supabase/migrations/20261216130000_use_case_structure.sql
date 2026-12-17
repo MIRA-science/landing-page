@@ -82,24 +82,24 @@ select
              where j.use_case_id = u.id), '[]'::jsonb) as also_used_by,
   coalesce((select jsonb_agg(j.composed_of_id order by j.position, j.composed_of_id)
               from public.use_case_composed_of j join public.use_cases c on c.id = j.composed_of_id
-             where j.use_case_id = u.id and not c.hidden and private.use_case_visible(c.id, c.stage, c.added_by, c.shared_with_members)), '[]'::jsonb) as composed_of,
+             where j.use_case_id = u.id and not c.hidden and private.use_case_visible(c.id, c.stage, c.added_by)), '[]'::jsonb) as composed_of,
   coalesce((select jsonb_agg(j.process_id order by j.process_id) from public.use_case_processes j
              where j.use_case_id = u.id), '[]'::jsonb) as processes,
   coalesce((select jsonb_agg(j.depends_on_id order by j.depends_on_id)
               from public.use_case_depends_on j join public.use_cases c on c.id = j.depends_on_id
-             where j.use_case_id = u.id and not c.hidden and private.use_case_visible(c.id, c.stage, c.added_by, c.shared_with_members)), '[]'::jsonb) as depends_on,
+             where j.use_case_id = u.id and not c.hidden and private.use_case_visible(c.id, c.stage, c.added_by)), '[]'::jsonb) as depends_on,
   (select count(*) from public.proposal_use_cases l join public.proposals p on p.id = l.proposal_id
     where l.use_case_id = u.id and p.has_tool and p.status = 'in_use' and not p.hidden and p.stage not in ('rejected', 'duplicate'))::integer as tools_now,
   not c.covered as gap,
   u.stage, u.stage_reason,
   (select d.id from public.use_cases d
-    where d.id = u.duplicate_of and not d.hidden and private.use_case_visible(d.id, d.stage, d.added_by, d.shared_with_members)) as duplicate_of,
+    where d.id = u.duplicate_of and not d.hidden and private.use_case_visible(d.id, d.stage, d.added_by)) as duplicate_of,
   (select count(*) from public.entry_sponsors s where s.use_case_id = u.id)::integer as sponsor_count,
-  u.goal, u.gap as gap_text, u.version_no, u.shared_with_members, u.page_url,
+  u.goal, u.gap as gap_text, u.version_no, u.page_url,
   c.covered, c.parts, c.parts_covered
 from public.use_cases u
 cross join lateral private.use_case_coverage(u.id) c
-where not u.hidden and private.use_case_visible(u.id, u.stage, u.added_by, u.shared_with_members);
+where not u.hidden and private.use_case_visible(u.id, u.stage, u.added_by);
 
 revoke all on public.use_case_map from public, anon, authenticated;
 grant select on public.use_case_map to anon, authenticated;

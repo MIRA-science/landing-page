@@ -123,7 +123,7 @@
           <h2 class="list-h" id="prop-h">Proposals <span class="count" id="n-prop"></span></h2>
           <button class="btn btn-primary" type="button" id="add-prop">Add a proposal</button>
         </div>
-        <p class="list-line">Schemas, tools and conventions proposed in the open, highest stage first. A proposal with a page of its own says so; the pages under <a href="/use-cases/">Use cases</a> describe a use case and the proposals that serve it.</p>
+        <p class="list-line">Schemas, tools and conventions proposed in the open: highest stage first, then those most sponsored by members. A proposal with a page of its own links to its full description; the pages under <a href="/use-cases/">Use cases</a> describe a use case and the proposals that serve it.</p>
         <div class="filters" id="filters"></div>
         <p class="msg panel-msg" id="prop-msg" role="status"></p>
         <ul class="list" id="prop-list"></ul>
@@ -147,6 +147,7 @@
 <dialog class="dlg" id="prop-dlg" aria-labelledby="prop-dlg-h">
   <form id="prop-form" novalidate>
     <h2 id="prop-dlg-h">Add a proposal</h2>
+    <p class="dlg-note">New entries are public once MIRA members have reviewed them, to merge duplicates and keep out spam. Until then, members and the browser that added an entry see it.</p>
     <div class="hp" aria-hidden="true" inert><input type="text" name="trap" id="x-trap" tabindex="-1" autocomplete="off" aria-hidden="true" /></div>
     <label class="field"><span>Name</span><input type="text" id="x-name" autocomplete="off" /></label>
     <label class="field"><span>What it is for</span><textarea id="x-purpose" rows="3"></textarea></label>

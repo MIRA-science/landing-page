@@ -272,7 +272,7 @@
         <p class="msg lists-msg" id="lists-msg" role="status"></p>
         <p class="msg panel-msg" id="uc-msg" role="status"></p>
         <ul class="list" id="uc-list"></ul>
-        <div class="empty" id="uc-empty" hidden><p class="empty-title">Nothing is under discussion.</p><p class="empty-hint">Add a use case with “Add a use case”.</p></div>
+        <div class="empty" id="uc-empty" hidden><p class="empty-title">No use case under discussion is public yet.</p><p class="empty-hint">Members review new use cases before they are public; members who sign in see them all. Add one with “Add a use case”.</p></div>
       </div>
 
       <!-- Library admins only -->
@@ -292,6 +292,7 @@
 <dialog class="dlg" id="uc-dlg" aria-labelledby="uc-dlg-h">
   <form id="uc-form" novalidate>
     <h2 id="uc-dlg-h">Add a use case</h2>
+    <p class="dlg-note">New entries are public once MIRA members have reviewed them, to merge duplicates and keep out spam. Until then, members and the browser that added an entry see it.</p>
     <div class="hp" aria-hidden="true" inert><input type="text" name="trap" id="u-trap" tabindex="-1" autocomplete="off" aria-hidden="true" /></div>
     <label class="field"><span>Title</span><input type="text" id="u-title" autocomplete="off" /></label>
     <label class="field"><span>What you are trying to do</span><textarea id="u-goal" rows="3"></textarea></label>

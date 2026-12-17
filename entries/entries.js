@@ -101,22 +101,29 @@
   const earlierOf=x=>Math.max(0,Math.floor(Number(x.earlier_support_count))||0);
   const editKeys=(()=>{const k=readJSON(STORE.keys,{});return k&&typeof k==='object'&&!Array.isArray(k)?k:{};})();
 
-  // A library admin's sign-in, if this browser holds one that has not expired.
-  function adminToken(){
+  // This browser's library sign-in (a member's, an admin's, or a non-member's), if it has not expired.
+  function session(){
     try{
       const s=JSON.parse(localStorage.getItem(LIBRARY_SESSION));
-      if(s&&typeof s.access_token==='string'&&Number(s.expires_at)*1000>Date.now()+60000)return s.access_token;
+      if(s&&typeof s.access_token==='string'&&Number(s.expires_at)*1000>Date.now()+60000)return s;
     }catch(_){}
     return null;
   }
+  const sessionToken=()=>{const s=session();return s?s.access_token:null;};
+  const myId=()=>{const s=session(),id=s&&s.user&&s.user.id;return typeof id==='string'&&UUID.test(id)?id:null;};
+  // The edit keys this browser holds, the newest 100, so that a browser without a sign-in sees the
+  // entries it added while they wait for review.
+  const keyList=()=>Object.values(editKeys).filter(k=>typeof k==='string'&&k).slice(-100);
 
   /* ---------- the database ---------- */
 
   // Every request gives up after 10 seconds and ends in the same message as a failed one.
   const TIMEOUT=10000;
+  // Reads and writes go with this browser's sign-in when it has one: members see the entries that are not
+  // public yet, and what members add is theirs.
   async function api(path,opts){
     opts=opts||{};
-    const token=opts.admin?adminToken():null;
+    const token=sessionToken();
     const headers={apikey:KEY,Authorization:'Bearer '+(token||KEY),Accept:'application/json'};
     const post=opts.body!==undefined;
     if(post)headers['Content-Type']='application/json';
@@ -136,7 +143,13 @@
     }
     return data;
   }
-  const rpc=(name,body,admin)=>api('rpc/'+name,{body:body||{},admin:!!admin});
+  const rpc=(name,body)=>api('rpc/'+name,{body:body||{}});
+  // A list (proposals_shown, use_cases_shown, comments_shown): the view, or, for a browser without a
+  // sign-in that holds edit keys, the function that adds the entries those keys open.
+  function list(view,query){
+    const keys=keyList();
+    return !sessionToken()&&keys.length?api('rpc/'+view+'_for?'+query,{body:{p_keys:keys}}):api(view+'?'+query);
+  }
 
   /* ---------- checks, the same as the database's ---------- */
 
@@ -178,7 +191,7 @@
 
   // What stays as it was when the lists are drawn again: open entries, open comments, the rows
   // choice of each proposal, and the row tables shown in full. map: each use case's parts and coverage.
-  const state={prop:[],uc:[],map:new Map(),admin:false,loaded:false,filters:null,forced:new Set(),open:new Set(),comments:new Set(),rowTab:new Map(),showAll:new Set()};
+  const state={prop:[],uc:[],map:new Map(),admin:false,member:false,sponsored:new Set(),loaded:false,filters:null,forced:new Set(),open:new Set(),comments:new Set(),rowTab:new Map(),showAll:new Set()};
 
   // Left and right arrows, Home, and End move between the tabs of a tab list and choose the one they
   // reach; a tab that is turned off is passed over.
@@ -209,13 +222,16 @@
       // Every listed stage is read; the filters choose among them on the page. Drafts are not listed.
       // /use-cases/ needs the proposals only to offer them in its form: endorsed and proposed ones.
       const LISTED='stage=in.(endorsed,proposed,rejected,duplicate)';
-      const [prop,uc,map]=await Promise.all([
-        api(PAGE==='proposal'?'proposals_shown?select=*&'+LISTED+'&order=support_count.desc,created_at.desc'
-          :'proposals_shown?select=id,name,rows,page_url&stage=in.(proposed,endorsed)&order=name.asc'),
-        PAGE==='use_case'?api('use_cases_shown?select=*&'+LISTED+'&order=support_count.desc,created_at.desc'):[],
-        PAGE==='use_case'?api('use_case_map?select=id,level,composition_type,composed_of,covered,parts,parts_covered'):[]
+      const me=state.member?myId():null;
+      const [prop,uc,map,mine]=await Promise.all([
+        list('proposals_shown',PAGE==='proposal'?'select=*&'+LISTED+'&order=support_count.desc,created_at.desc'
+          :'select=id,name,rows,page_url&stage=in.(proposed,endorsed)&order=name.asc'),
+        PAGE==='use_case'?list('use_cases_shown','select=*&'+LISTED+'&order=support_count.desc,created_at.desc'):[],
+        PAGE==='use_case'?api('use_case_map?select=id,level,composition_type,composed_of,covered,parts,parts_covered'):[],
+        me?api('entry_sponsors?select=proposal_id,use_case_id&member_id=eq.'+me):[]
       ]);
-      if(!Array.isArray(prop)||!Array.isArray(uc)||!Array.isArray(map))throw new Error(FAILED);
+      if(!Array.isArray(prop)||!Array.isArray(uc)||!Array.isArray(map)||!Array.isArray(mine))throw new Error(FAILED);
+      state.sponsored=new Set(mine.map(r=>r.proposal_id?'proposal:'+r.proposal_id:'use_case:'+r.use_case_id));
       state.prop=valid(prop);
       state.uc=valid(uc);
       state.map=new Map(valid(map).map(m=>[m.id,m]));
@@ -322,11 +338,12 @@
     if(!state.filters.stage.has(x.stage))return false;
     return PAGE!=='proposal'||kindsOf(x).some(k=>state.filters.kind.has(k));
   }
-  // Highest stage first; within a stage, entries with a page of their own, then the most thumbs up, then
-  // the newest.
+  // Highest stage first; within a stage, entries with a page of their own, then the most sponsors (members'
+  // backing), then the most thumbs up, then the newest.
   function byStage(a,b){
     return (STAGE_RANK[a.stage]??9)-(STAGE_RANK[b.stage]??9)
       ||(pageOf(a)?0:1)-(pageOf(b)?0:1)
+      ||(Number(b.sponsor_count)||0)-(Number(a.sponsor_count)||0)
       ||(Number(b.support_count)||0)-(Number(a.support_count)||0)
       ||str(b.created_at).localeCompare(str(a.created_at));
   }
@@ -447,13 +464,15 @@
     // What a proposal holds, as pills beside its name.
     const kinds=isProp?kindsOf(x):[];
     const pills=kinds.length?el('span',{class:'pills',id:'kd-'+a},KINDS.filter(([k])=>kinds.includes(k)).map(([,l])=>el('span',{class:'pill'},l))):null;
+    const pv=publication(x);
+    const vis=pv?el('span',{class:'vis vis-'+pv[0],id:'vs-'+a},pv[1]):null;
     const li=el('li',{class:'entry',id:a,'data-key':key});
     const toggle=el('button',{type:'button',class:'toggle','aria-expanded':'false','aria-controls':'dt-'+a,
-        'aria-labelledby':'nm-'+a+(label?' st-'+a:'')+(pills?' kd-'+a:''),'aria-describedby':'sm-'+a+' mt-'+a},
+        'aria-labelledby':'nm-'+a+(label?' st-'+a:'')+(vis?' vs-'+a:'')+(pills?' kd-'+a:''),'aria-describedby':'sm-'+a+' mt-'+a},
       el('span',{class:'lines'},
         el('span',{class:'l1'},
           el('span',{class:'name',id:'nm-'+a},str(isProp?x.name:x.title)),
-          label,pills),
+          label,vis,pills),
         el('span',{class:'l2',id:'sm-'+a},str(isProp?x.purpose:x.goal)),
         meta(kind,x,'mt-'+a)),
       icon('chev'));
@@ -482,10 +501,21 @@
     return m&&!m.covered?['gap','Gap']:['',''];
   }
   const holds=x=>HOLDS.filter(([k])=>x[k]===true).map(([,l])=>l);
+  // Whether the public sees the entry, for those who see more: not yet (it waits for review), or not its
+  // latest changes. Visitors only ever see published versions, so they see no such label.
+  function publication(x){
+    const pub=Number.isInteger(x.published_version_no)?x.published_version_no:null;
+    const inside=state.member||state.admin;
+    if(pub==null)return ['internal',inside?'Members only':'Awaiting review'];
+    if(versionOf(x)>pub)return ['pending',inside?'Changes not yet public':'Changes awaiting review'];
+    return null;
+  }
 
   // The third line: only the parts that exist.
   function meta(kind,x,id){
     const parts=[];
+    const sp=Number(x.sponsor_count)||0;
+    if(sp)parts.push(plural(sp,'sponsor','sponsors'));
     if(x.field)parts.push(str(x.field));
     if(kind==='proposal'){
       if(x.tool&&x.tool.name)parts.push('Tool: '+str(x.tool.name));
@@ -493,7 +523,7 @@
       for(const s of STANDINGS){const n=rows.filter(r=>r.standing===s).length;if(n)parts.push(n+' '+ROW_COUNT[s]);}
       const u=valid(x.use_cases).length;
       if(u)parts.push(plural(u,'use case','use cases'));
-      if(pageOf(x))parts.push('Has its own page');
+      if(pageOf(x))parts.push('Full description');
     }else{
       const m=state.map.get(x.id);
       if(m&&m.level==='Goal')parts.push('Goal');
@@ -671,6 +701,13 @@
       ed.addEventListener('click',()=>kind==='proposal'?openProposal(x):openUseCase(x));
       f.append(ed);
     }
+    if(state.member&&x.stage==='proposed')f.append(sponsorButton(kind,x));
+    if(state.admin&&x.stage!=='draft'){
+      const pub=Number.isInteger(x.published_version_no)?x.published_version_no:null;
+      const behind=pub!=null&&versionOf(x)>pub;
+      if(pub==null||behind)f.append(publishButton(kind,x,true,behind?'Publish changes':'Publish'));
+      if(pub!=null&&x.stage!=='endorsed')f.append(publishButton(kind,x,false,'Unpublish'));
+    }
     if(state.admin){
       const hd=el('button',{type:'button',class:'act act-danger'},'Hide');
       hd.addEventListener('click',()=>{
@@ -680,6 +717,47 @@
       f.append(hd);
     }
     return f;
+  }
+
+  // Members back a proposed entry they want the group to endorse; the entry's owner cannot.
+  function sponsorButton(kind,x){
+    const key=kind+':'+x.id;
+    const b=el('button',{type:'button',class:'act sponsor'});
+    const show=()=>{
+      const on=state.sponsored.has(key);
+      b.setAttribute('aria-pressed',String(on));
+      b.textContent=on?'Sponsored':'Sponsor';
+      b.title=on?'Stop sponsoring it':'Back it as a member, toward endorsing it';
+    };
+    show();
+    b.addEventListener('click',async()=>{
+      const li=b.closest('.entry'),msg=li.querySelector('.entry-msg');
+      const on=!state.sponsored.has(key);
+      b.disabled=true;say(msg,'');
+      try{
+        const r=await rpc('sponsor_entry',{p_kind:kind,p_id:x.id,p_on:on});
+        if(on)state.sponsored.add(key);else state.sponsored.delete(key);
+        x.sponsor_count=Number(r&&r.sponsor_count)||0;
+        show();refreshMeta(li);
+      }catch(e){say(msg,e.message,'err');}
+      b.disabled=false;
+    });
+    return b;
+  }
+
+  // Admins publish an entry's current version for everyone, or make it members-only again.
+  function publishButton(kind,x,on,label){
+    const b=el('button',{type:'button',class:'act'},label);
+    b.addEventListener('click',async()=>{
+      const li=b.closest('.entry'),msg=li.querySelector('.entry-msg'),key=li.dataset.key;
+      b.disabled=true;say(msg,'');clearMessages();
+      try{await rpc('set_entry_published',{p_kind:kind,p_id:x.id,p_published:on});}
+      catch(e){say(msg,e.message,'err');b.disabled=false;return;}
+      await load();
+      say(PAGE==='proposal'?'prop-msg':'uc-msg',on?'Published: everyone sees this version now.':'Unpublished: only members see it now.','ok');
+      settle(()=>{const e=entryFor(key);return e&&e._entry.toggle;});
+    });
+    return b;
   }
 
   /* ---------- thumbs up ---------- */
@@ -789,7 +867,7 @@
     const load=box.querySelector('.c-load');
     say(load,'');
     try{
-      const rows=await api('comments_shown?select=*&'+(kind==='proposal'?'proposal_id':'use_case_id')+'=eq.'+encodeURIComponent(x.id)+'&order=created_at.asc');
+      const rows=await list('comments_shown','select=*&'+(kind==='proposal'?'proposal_id':'use_case_id')+'=eq.'+encodeURIComponent(x.id)+'&order=created_at.asc');
       if(!Array.isArray(rows))throw new Error();
       box.querySelector('.comment-list').replaceChildren(...rows.filter(r=>r&&UUID.test(str(r.id))).map(commentItem));
       box.querySelector('.c-none').hidden=rows.length>0;
@@ -1157,7 +1235,30 @@
 
   const editorValue=read=>{const r=read();return r.error?null:JSON.stringify(r.value);};
 
+  // After a save: what happens next, for members and for everyone else.
+  function savedText(entry){
+    const inside=state.member||state.admin;
+    if(entry){
+      const pub=Number.isInteger(entry.published_version_no);
+      return state.admin||!pub?'Saved.':inside?'Saved. Members see the change now; the public sees it once an admin publishes it.'
+        :'Saved. The public sees the change once it has been reviewed; this browser sees it now.';
+    }
+    return inside?'Added. Members see it now; the public sees it once an admin publishes it.'
+      :'Added. Members review new entries before they are public, to merge duplicates and keep out spam. This browser sees it, and can edit it, meanwhile.';
+  }
+
+  // The review note under a form's title: for adding as written in the page, for editing about changes.
+  // Admins publish, so they get none.
+  function reviewNote(d,x){
+    const n=d.querySelector('.dlg-note');
+    if(!n)return;
+    if(!n.dataset.add)n.dataset.add=n.textContent;
+    n.hidden=state.admin;
+    n.textContent=x?'Changes to a published entry are public once an admin has reviewed and published them; members see them at once.':n.dataset.add;
+  }
+
   function openProposal(x){
+    reviewNote($('prop-dlg'),x);
     $('prop-dlg-h').textContent=x?'Edit the proposal':'Add a proposal';
     $('prop-go').textContent=x?'Save':'Add the proposal';
     for(const [k] of HOLDS)$('x-'+k.replace('_','-')).checked=!!(x&&x[k]===true);
@@ -1249,7 +1350,7 @@
     const extra={p_email:checks.email.value,p_trap:$('x-trap').value};
     save(d,async entry=>{
       if(entry){
-        await rpc('edit_proposal',{p_id:entry.id,...body,p_edit_key:editKeys['proposal:'+entry.id]||null},state.admin);
+        await rpc('edit_proposal',{p_id:entry.id,...body,p_edit_key:editKeys['proposal:'+entry.id]||null});
         return entry.id;
       }
       const r=await rpc('add_proposal',{...body,...extra});
@@ -1258,13 +1359,14 @@
       return id;
     },async(entry,id)=>{
       await load();
-      say('prop-msg',entry?'Saved.':'Added. This browser can edit it later.','ok');
+      say('prop-msg',savedText(entry),'ok');
       flash('proposal',id);
     });
   });
 
   // The use case form: under each picked proposal that has rows, the rows it may also pick.
   function openUseCase(x){
+    reviewNote($('uc-dlg'),x);
     $('uc-dlg-h').textContent=x?'Edit the use case':'Add a use case';
     $('uc-go').textContent=x?'Save':'Add the use case';
     $('u-title').value=x?str(x.title):'';
@@ -1335,7 +1437,7 @@
     const extra={p_email:checks.email.value,p_trap:$('u-trap').value};
     save(d,async entry=>{
       if(entry){
-        await rpc('edit_use_case',{p_id:entry.id,...body,p_edit_key:editKeys['use_case:'+entry.id]||null},state.admin);
+        await rpc('edit_use_case',{p_id:entry.id,...body,p_edit_key:editKeys['use_case:'+entry.id]||null});
         return entry.id;
       }
       const r=await rpc('add_use_case',{...body,...extra});
@@ -1344,7 +1446,7 @@
       return id;
     },async(entry,id)=>{
       await load();
-      say('uc-msg',entry?'Saved.':'Added. This browser can edit it later.','ok');
+      say('uc-msg',savedText(entry),'ok');
       flash('use_case',id);
     });
   });
@@ -1375,7 +1477,7 @@
     const checks={author:text($('c-author').value,'Name',120,true),body:text($('c-body').value,'Comment',2000,true)};
     const err=firstError(checks);
     if(err){say(d.msg,err,'err');return;}
-    save(d,entry=>rpc('edit_entry_comment',{p_id:entry.cm.id,p_body:checks.body.value,p_author_name:checks.author.value},true),
+    save(d,entry=>rpc('edit_entry_comment',{p_id:entry.cm.id,p_body:checks.body.value,p_author_name:checks.author.value}),
       async entry=>{
         const c=entry.key&&entryFor(entry.key);
         if(c)await loadComments(c);
@@ -1387,7 +1489,7 @@
     if(btn)btn.disabled=true;
     if(msg)say(msg,'');
     clearMessages();
-    try{await rpc('set_entry_hidden',{p_kind:kind,p_id:id,p_hidden:hidden},true);}
+    try{await rpc('set_entry_hidden',{p_kind:kind,p_id:id,p_hidden:hidden});}
     catch(e){if(msg)say(msg,e.message,'err');if(btn)btn.disabled=false;return;}
     await load();
     if(!hidden)say('hid-msg','Shown again.','ok');
@@ -1399,7 +1501,7 @@
   async function loadHidden(){
     $('hid-sec').hidden=false;
     try{
-      const h=await rpc('hidden_entries',{},true);
+      const h=await rpc('hidden_entries',{});
       const rows=[];
       const add=(kind,label,item,main)=>{
         if(!item||!UUID.test(str(item.id)))return;
@@ -1438,8 +1540,9 @@
     $('lists-wrap').hidden=false;$('lists-wrap').setAttribute('aria-busy','true');
     say('lists-status','Loading…');
     skeleton();
-    if(adminToken()){
-      try{state.admin=(await rpc('can_moderate_entries',{},true))===true;}catch(_){state.admin=false;}
+    if(sessionToken()){
+      try{const v=await rpc('entries_viewer',{});state.admin=!!(v&&v.admin===true);state.member=!!(v&&v.member===true);}
+      catch(_){state.admin=state.member=false;}
     }
     $('hid-sec').hidden=!state.admin;
     state.filters=readFilters();
