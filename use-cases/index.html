@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://vcdkoqpvurrdheyxeduu.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <title>MIRA · Use cases</title>
 <meta name="description" content="What MIRA covers beyond its core six kinds of record, how, and what is still being decided." />
 <link rel="canonical" href="https://mira.science/use-cases/" />
@@ -25,11 +26,13 @@
   })();
 </script>
 <link rel="stylesheet" href="/site.css" />
+<link rel="stylesheet" href="/entries/entries.css" />
 <style>
 
   /* DARK MODE — inverted scheme: very dark green sections resolving to a
      vibrant/pastel-green CTA, per the eLife brand suggestion. */
-  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  /* The padding keeps what is scrolled to clear of the sticky menu. */
+  html{scroll-behavior:smooth;scroll-padding-top:82px;-webkit-text-size-adjust:100%}
   body{
     background:var(--bg);color:var(--ink);font-family:var(--sans);
     font-size:17px;line-height:1.6;font-weight:400;letter-spacing:-.005em;
@@ -156,13 +159,21 @@
   .uc-list .badge.core{color:var(--muted)}
   .post .uc-list p{font-size:16.5px;color:var(--muted);margin:8px 0 0}
   @media(max-width:560px){.terms td:first-child{white-space:normal}.post pre code{font-size:12.5px}}
+  .post .uc-list p.uc-props{font-size:15px;margin-top:6px}
+
+  /* UNDER DISCUSSION: the use cases from the database, after the written-up ones */
+  .uc-page .post{padding-bottom:24px}
+  .discuss{padding:40px 0 104px;min-height:40vh}
+  .discuss .list-h{font-size:clamp(26px,3.2vw,36px);line-height:1.12;font-weight:500;letter-spacing:-.028em}
+  .discuss .list-line{max-width:720px;font-size:16.5px}
+  @media(max-width:560px){.discuss{padding:24px 0 76px}}
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body>
+<body class="uc-page">
 
 <!-- NAV -->
 <nav id="nav">
@@ -186,7 +197,7 @@
     <div class="nav-right">
       <div class="nav-links" id="nav-links">
         <div class="nav-group"><a href="/#what">What it is</a><div class="nav-sub"><a href="/how-the-schema-works.html">How the schema works</a><a href="/schema/">Schema reference</a></div></div>
-        <div class="nav-group"><a href="/#why">Why it matters</a><div class="nav-sub"><a href="/use-cases/">Use cases</a></div></div>
+        <div class="nav-group"><a href="/#why">Why it matters</a><div class="nav-sub"><a href="/use-cases/">Use cases</a><a href="/proposals/">Proposals</a></div></div>
         <a href="/#who">Who's using it</a>
         <a href="/blog/">Blog</a>
         <a href="/seminars/">Seminars</a>
@@ -233,10 +244,105 @@
 
       <h2>How use cases mature</h2>
       <p>A use case can be met by the schema, by tools, by conventions on how to use existing terms, or by a mix of these. Use cases start as proposals, are discussed in the open, and are <b>endorsed</b> once the community agrees on how to meet them. Endorsed does not mean finished: each use case stays open to proposals that extend it.</p>
-      <p>Need something MIRA cannot record yet? <a href="https://github.com/MIRA-science/schema/discussions">Start a discussion on GitHub</a>.</p>
+      <p>Need something MIRA cannot record yet? <a href="#under-discussion">Add a use case</a> below, or <a href="https://github.com/MIRA-science/schema/discussions">start a discussion on GitHub</a>. The <a href="/proposals/">proposals page</a> lists the schemas, tools and conventions proposed to serve them.</p>
     </div>
   </div>
 </article>
+
+<!-- UNDER DISCUSSION: use cases from the database without a page of their own (see /entries/entries.js) -->
+<div class="entries" data-entries="use_case">
+<section class="discuss" id="under-discussion" aria-labelledby="uc-h">
+  <div class="wrap">
+
+    <!-- Shown as it is when JavaScript is off; the script hides it while the list loads. -->
+    <div class="load-box" id="load-box">
+      <p class="load-msg" id="load-msg" role="status">Turn on JavaScript to see the use cases under discussion.</p>
+      <button class="btn btn-ghost btn-sm" type="button" id="retry" hidden>Try again</button>
+    </div>
+
+    <div id="lists-wrap" hidden>
+      <p class="vh" id="lists-status" role="status"></p>
+      <div class="list-sec">
+        <div class="list-head">
+          <h2 class="list-h" id="uc-h">Under discussion <span class="count" id="n-uc"></span></h2>
+          <button class="btn btn-primary" type="button" id="add-uc">Add a use case</button>
+        </div>
+        <p class="list-line">Use cases proposed in the open, highest stage first, from people and from the MIRA adoption map. A use case made of parts lists them under it; a gap is one that nothing covers yet. What would cover them is on the <a href="/proposals/">proposals page</a>.</p>
+        <div class="filters" id="filters"></div>
+        <p class="msg lists-msg" id="lists-msg" role="status"></p>
+        <p class="msg panel-msg" id="uc-msg" role="status"></p>
+        <ul class="list" id="uc-list"></ul>
+        <div class="empty" id="uc-empty" hidden><p class="empty-title">Nothing is under discussion.</p><p class="empty-hint">Add a use case with “Add a use case”.</p></div>
+      </div>
+
+      <!-- Library admins only -->
+      <div class="list-sec" id="hid-sec" hidden>
+        <div class="list-head"><h2 class="list-h" id="hid-h" tabindex="-1">Hidden <span class="count" id="n-hid"></span></h2></div>
+        <p class="list-line">Only library admins see this list.</p>
+        <p class="msg panel-msg" id="hid-msg" role="status"></p>
+        <ul class="list hlist" id="hid-list"></ul>
+        <div class="empty" id="hid-empty" hidden><p class="empty-title">Nothing is hidden.</p></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ADD OR EDIT A USE CASE -->
+<dialog class="dlg" id="uc-dlg" aria-labelledby="uc-dlg-h">
+  <form id="uc-form" novalidate>
+    <h2 id="uc-dlg-h">Add a use case</h2>
+    <div class="hp" aria-hidden="true" inert><input type="text" name="trap" id="u-trap" tabindex="-1" autocomplete="off" aria-hidden="true" /></div>
+    <label class="field"><span>Title</span><input type="text" id="u-title" autocomplete="off" /></label>
+    <label class="field"><span>What you are trying to do</span><textarea id="u-goal" rows="3"></textarea></label>
+    <label class="field"><span>What is missing today <em>(optional)</em></span><textarea id="u-gap" rows="3"></textarea><span class="hint">If anything: a schema, a tool, a convention.</span></label>
+    <label class="field"><span>Your name</span><input type="text" id="u-author" autocomplete="name" /></label>
+
+    <div class="secs">
+      <details class="sec" id="u-sec-picks">
+        <summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>Proposals that would cover it <span class="count" id="u-n-picks"></span><span class="opt">Optional</span></summary>
+        <div class="sec-body">
+          <fieldset class="picker">
+            <legend class="vh">Proposals that would cover it</legend>
+            <ul class="pick-list" id="u-picks"></ul>
+          </fieldset>
+        </div>
+      </details>
+      <details class="sec" id="u-sec-details">
+        <summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>Details <span class="count" id="u-n-details"></span><span class="opt">Optional</span></summary>
+        <div class="sec-body">
+          <label class="field"><span>Field or domain</span><input type="text" id="u-field" autocomplete="off" /></label>
+          <label class="field" id="u-email-wrap"><span>Your email <em>(never shown)</em></span><input type="email" id="u-email" autocomplete="email" /></label>
+        </div>
+      </details>
+    </div>
+
+    <p class="fine-print">Your name and what you write show on this page at once. Your email is never shown. <a href="/privacy/#proposals">What we keep</a></p>
+    <p class="msg" id="uc-form-msg" role="status"></p>
+    <div class="dlg-actions">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" id="uc-go">Add the use case</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- EDIT A COMMENT (admins) -->
+<dialog class="dlg" id="cm-dlg" aria-labelledby="cm-dlg-h">
+  <form id="cm-form" novalidate>
+    <h2 id="cm-dlg-h">Edit the comment</h2>
+    <label class="field"><span>Name</span><input type="text" id="c-author" autocomplete="off" /></label>
+    <label class="field"><span>Comment</span><textarea id="c-body" rows="4"></textarea></label>
+    <p class="msg" id="cm-form-msg" role="status"></p>
+    <div class="dlg-actions">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn btn-primary" type="submit" id="cm-go">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<template id="tpl-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7"/></svg></template>
+<template id="tpl-chev"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></template>
+</div>
 
 <!-- GET INVOLVED -->
 <section class="involved" id="involved">
@@ -359,5 +465,6 @@
     });
   })();
 </script>
+<script src="/entries/entries.js"></script>
 </body>
 </html>
