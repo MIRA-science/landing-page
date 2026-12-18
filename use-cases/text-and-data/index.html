@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MIRA · Text and data: a record and its text</title>
+<meta name="description" content="Write in your own words first and add structure where it helps, without losing the text: a MIRA record’s text is an entity of its own, linked from the record’s data (progressive formalization)." />
+<link rel="canonical" href="https://mira.science/use-cases/text-and-data/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="MIRA" />
+<meta property="og:title" content="Text and data: a record and its text" />
+<meta property="og:description" content="Write in your own words first and add structure where it helps, without losing the text: a MIRA record’s text is an entity of its own, linked from the record’s data (progressive formalization)." />
+<meta property="og:url" content="https://mira.science/use-cases/text-and-data/" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script>
+  /* set theme before first paint to avoid a flash */
+  (function(){
+    try{
+      var stored=localStorage.getItem('mira-theme');
+      var sys=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', stored || (sys?'dark':'light'));
+    }catch(e){document.documentElement.setAttribute('data-theme','light');}
+  })();
+</script>
+<link rel="stylesheet" href="/site.css" />
+<style>
+
+  /* DARK MODE — inverted scheme: very dark green sections resolving to a
+     vibrant/pastel-green CTA, per the eLife brand suggestion. */
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:17px;line-height:1.6;font-weight:400;letter-spacing:-.005em;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    transition:background-color .3s ease,color .3s ease;
+  }
+
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--accent);
+  }
+
+  /* NAV */
+  /* submenus: open on hover or keyboard focus; on phones they list inline */
+
+  /* buttons */
+  .btn{font-size:15px;font-weight:500;padding:13px 24px;border-radius:8px;display:inline-flex;align-items:center;gap:9px;transition:all .22s ease;cursor:pointer}
+  .btn-primary{background:var(--accent);color:var(--bg);box-shadow:0 1px 2px rgba(22,63,48,.18)}
+  .btn-primary:hover{background:var(--accent-deep);transform:translateY(-1px);box-shadow:0 8px 22px -10px rgba(22,63,48,.5)}
+  .btn-primary .arr{transition:transform .22s}
+  .btn-primary:hover .arr{transform:translateX(3px)}
+  .involved .btn-primary{background:var(--cta-btn);color:var(--cta-btn-text);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .involved .btn-primary:hover{background:var(--cta-btn-hover);transform:translateY(-1px);box-shadow:0 10px 26px -12px rgba(0,0,0,.4)}
+
+  /* PAGE HEADER (post) */
+  .page-head{background:var(--hero-bg);color:var(--hero-text);padding:64px 0 76px}
+  .page-head .eyebrow{display:block;margin-bottom:20px;color:var(--hero-eyebrow)}
+  .page-head h1{font-size:clamp(34px,5vw,60px);line-height:1.04;font-weight:500;letter-spacing:-.032em;max-width:18ch;margin-bottom:22px}
+  .page-head .meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--hero-muted);margin-bottom:36px}
+  .page-head .back{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:var(--hero-muted);
+    margin-bottom:34px;transition:color .2s}
+  .page-head .back:hover{color:var(--hero-text)}
+  .page-head .back .arr{transition:transform .22s}
+  .page-head .back:hover .arr{transform:translateX(-3px)}
+  .ingredients{max-width:60ch;border-left:2px solid var(--hero-eyebrow);padding:4px 0 4px 20px;font-size:17.5px;line-height:1.55;color:var(--hero-muted)}
+  .ingredients b{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--hero-eyebrow);font-weight:500;margin-bottom:6px}
+  @media(max-width:560px){.page-head{padding:44px 0 56px}}
+
+  /* ARTICLE */
+  .post{padding:64px 0 104px;background:var(--bg)}
+  /* prose measures 720px; demo figures may run out to 880px */
+  .post-col{max-width:880px}
+  .post p,.post h2,.post ul,.post ol,.post dl{max-width:720px}
+  .post p{font-size:18px;line-height:1.65;color:var(--ink-2);margin:0 0 26px}
+  .post p.lead-p{font-size:21px;line-height:1.55;color:var(--ink);margin-bottom:34px}
+  .post h2{font-size:clamp(26px,3.2vw,36px);line-height:1.12;font-weight:500;letter-spacing:-.028em;color:var(--ink);margin:76px 0 24px}
+  .post h2:first-child{margin-top:0}
+  .post b{font-weight:600;color:var(--ink)}
+  .post .lead-in{font-weight:600;color:var(--ink)}
+  .post a{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);transition:text-decoration-color .2s}
+  .post a:hover{text-decoration-color:var(--accent)}
+  .post ul{margin:0 0 26px;padding-left:1.15em}
+  .post ul li{font-size:18px;line-height:1.6;color:var(--ink-2);margin-bottom:14px;padding-left:8px}
+  .post ul li::marker{color:var(--accent)}
+
+  /* the post's link colour must not override the button's own text colour */
+  .post .btn-primary,.post .btn-primary:hover{color:var(--bg);text-decoration:none}
+
+  /* get involved — high-contrast CTA band */
+  .involved{background:var(--cta-bg);color:var(--cta-text);padding:104px 0;transition:background-color .3s ease}
+  .involved .eyebrow{color:var(--cta-eyebrow)}
+  .involved .sec-head{max-width:660px;margin-bottom:30px}
+  .involved .sec-head .eyebrow{display:block;margin-bottom:18px}
+  .involved h2{font-size:clamp(28px,3.6vw,40px);line-height:1.12;font-weight:500;letter-spacing:-.028em;color:var(--cta-text)}
+  @media(max-width:560px){.involved{padding:76px 0}}
+
+  /* email capture */
+  .signup{display:flex;flex-direction:column;gap:10px;max-width:440px}
+  .signup-label{font-size:14px;font-weight:500;color:var(--ink-2)}
+  .signup-fields{display:flex;gap:10px;width:100%;flex-wrap:wrap}
+  .signup input[type=email]{flex:1;min-width:220px;font-family:var(--sans);font-size:15px;color:var(--input-text);background:var(--input-bg);border:1px solid var(--input-border);border-radius:8px;padding:13px 15px;transition:border-color .2s,box-shadow .2s}
+  .signup input[type=email]::placeholder{color:var(--muted)}
+  .signup input[type=email]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(127,211,168,.22)}
+  .signup .btn{border:0;font-family:var(--sans)}
+  .signup-hint{font-size:13.5px;color:var(--muted)}
+  .signup-done{display:none;font-size:15.5px;color:var(--accent);font-weight:500}
+  .signup.done .signup-fields{display:none}
+  .signup.done .signup-hint{display:none}
+  .signup.done .signup-done{display:block}
+  .signup-error{display:none;font-size:13.5px;color:#d9544f;font-weight:500}
+  .signup.has-error .signup-error{display:block}
+  .signup-hp{position:absolute !important;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+  .involved .signup-label{color:var(--cta-text)}
+  .involved .signup-hint{color:var(--cta-muted)}
+  .involved .signup-done{color:var(--cta-eyebrow)}
+
+  /* footer */
+  @media(max-width:560px){.foot-end{text-align:left}.ack{margin-left:0}}
+
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1!important;transform:none!important;transition:none!important}}
+
+  @media(max-width:560px){.wrap{padding:0 22px}.post{padding:48px 0 80px}.post p,.post ul li,.stories .t{font-size:17px}.post h2{margin-top:56px}}
+
+  /* USE CASES */
+  .page-head .lede{font-size:19.5px;line-height:1.55;color:var(--hero-muted);max-width:60ch}
+  .page-head .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+  .badge{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid currentColor}
+  .page-head .badge{color:var(--hero-eyebrow)}
+  .page-head a.badge{text-decoration:none}
+  .page-head a.badge:hover{color:var(--hero-eyebrow)}
+  .page-head .badge.voc{color:var(--hero-muted);text-transform:none;letter-spacing:0}
+  .post h3{font-size:20px;font-weight:600;letter-spacing:-.015em;color:var(--ink);margin:40px 0 12px;max-width:720px}
+  .post code{font-family:var(--mono);font-size:.86em;background:var(--tint-2);padding:1px 5px;border-radius:4px}
+  .post pre{max-width:720px;margin:0 0 26px;padding:16px 18px;background:var(--tint-1);border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+  .post pre code{background:none;padding:0;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+  .terms{width:100%;max-width:720px;border-collapse:collapse;margin:0 0 30px;font-size:15.5px}
+  .terms th{text-align:left;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+  .terms td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top}
+  .terms td:first-child{white-space:nowrap}
+  .box{max-width:720px;border-radius:12px;padding:20px 22px;margin:0 0 30px}
+  .box p,.box ul{margin-bottom:12px}.box>:last-child{margin-bottom:0}
+  .box .k{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+  .warn{background:color-mix(in srgb,#E6B158 14%,var(--bg));border:1px solid color-mix(in srgb,#E6B158 45%,transparent)}
+  .warn .k{color:#8A5A12}[data-theme="dark"] .warn .k{color:#E6B158}
+  .consider{background:var(--tint-1);border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent)}
+  .consider .k{color:var(--accent)}
+  .uc-list{list-style:none;padding:0;margin:0 0 30px;max-width:720px}
+  .uc-list li{border-top:1px solid var(--line);padding:22px 0}
+  .uc-list li:last-child{border-bottom:1px solid var(--line)}
+  .uc-list .t{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;font-size:20px;font-weight:600;letter-spacing:-.015em}
+  .post .uc-list .t a{color:var(--ink);text-decoration:none}
+  .post .uc-list .t a:hover{color:var(--accent)}
+  .uc-list .badge{font-weight:500;color:var(--accent)}
+  .uc-list .badge.core{color:var(--muted)}
+  .post .uc-list p{font-size:16.5px;color:var(--muted);margin:8px 0 0}
+  @media(max-width:560px){.terms td:first-child{white-space:normal}.post pre code{font-size:12.5px}}
+</style>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="wrap nav-in">
+    <a href="/" class="brand" aria-label="MIRA — home">
+      <svg class="logo" viewBox="0 0 96 24" role="img" aria-label="MIRA" xmlns="http://www.w3.org/2000/svg">
+        <title>MIRA</title>
+        <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <line x1="5" y1="6.5" x2="5" y2="17.5"/>
+          <line x1="5" y1="6.5" x2="17" y2="12"/>
+          <line x1="5" y1="17.5" x2="17" y2="12"/>
+        </g>
+        <g fill="currentColor">
+          <circle cx="5" cy="6.5" r="2.7"/>
+          <circle cx="5" cy="17.5" r="2.7"/>
+          <circle cx="17" cy="12" r="3.4"/>
+        </g>
+        <text x="29" y="17" fill="currentColor" font-size="17" font-weight="600" letter-spacing="0.4">MIRA</text>
+      </svg>
+    </a>
+    <div class="nav-right">
+      <div class="nav-links" id="nav-links">
+        <div class="nav-group"><a href="/#what">What it is</a><div class="nav-sub"><a href="/how-the-schema-works.html">How the schema works</a><a href="/schema/">Schema reference</a></div></div>
+        <div class="nav-group"><a href="/#why">Why it matters</a><div class="nav-sub"><a href="/use-cases/">Use cases</a></div></div>
+        <a href="/#who">Who's using it</a>
+        <a href="/blog/">Blog</a>
+        <a href="/seminars/">Seminars</a>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Toggle light / dark">
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a href="#involved" class="nav-cta">Get involved</a>
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+        <svg class="ico-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div id="top"></div>
+
+<!-- PAGE HEADER -->
+<header class="page-head">
+  <div class="wrap">
+    <a class="back" href="/use-cases/"><span class="arr" aria-hidden="true">&larr;</span> All use cases</a>
+    <span class="eyebrow">Use case</span>
+    <h1>Text and data: a record and its text</h1>
+    <p class="lede">I want to write in my own words first and add structure where it helps, without having to formalize everything up front, and without losing what I wrote. My readers want the text; tools and agents want the data.</p>
+    <p class="badges"><span class="badge">Endorsed</span><a class="badge voc" href="https://rdfs.org/sioc/spec/">SIOC</a><a class="badge voc" href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a><a class="badge voc" href="https://essepuntato.it/2008/12/pattern">Pattern ontology</a></p>
+  </div>
+</header>
+
+<!-- THE PAGE -->
+<article class="post">
+  <div class="wrap">
+    <div class="post-col">
+      <h2>Who needs it</h2>
+      <ul>
+        <li><b>Researchers</b> writing notes, drafts, comments and reviews.</li>
+        <li><b>Readers</b>, who want the argument in prose.</li>
+        <li><b>Toolmakers and agents</b>, who need the structure, and need it to stay in step with the text.</li>
+      </ul>
+      <p><b>Today,</b> the choice is between prose that machines cannot use and forms that force structure early. Converting one into the other loses either the nuance or the structure.</p>
+      <p><b>With MIRA,</b> a record keeps its text as an entity of its own next to its structured fields, so structure can be added over time without the text being thrown away.</p>
+
+      <h2>How MIRA supports it</h2>
+      <p>A record’s text is an entity of its own. The record’s <code>description</code> links to it: an item with <code>content</code> and <code>format</code> (plain text, Markdown or HTML), held inline or as an external document. So <code>description</code> is not a free-text field: it points at the readable version of the record.</p>
+      <p>Because the text is kept apart from the structured fields, a record can start as mostly prose and have parts of it lifted into structured fields later, without the text ever being thrown away. This is <b>progressive formalization</b>: structure grows where it is useful, at the pace of the people writing.</p>
+      <p>Keeping the text separate also means a record <i>can</i> be served in two views that mirror each other. Some tools already do this:</p>
+      <ul>
+        <li><b>The data:</b> JSON-LD, whose <code>description</code> links to the record’s text.</li>
+        <li><b>The text:</b> an HTML page that carries the record’s JSON-LD in its header.</li>
+      </ul>
+      <p>MIRA does not require records to be served this way.</p>
+
+      <h2>Where it attaches to the core</h2>
+      <ul>
+        <li><b>Every record</b> has a <code>description</code>, and its own <code>content</code> and <code>format</code>.</li>
+        <li>Text can refer to records (<code>textRefersToNode</code>), and parts of a document can contain other parts (<code>contains</code>, <code>isContainedBy</code>), so a claim can be a passage inside a larger write-up.</li>
+      </ul>
+
+      <h2>Terms</h2>
+      <table class="terms">
+        <thead><tr><th>Term</th><th>From</th><th>Role here</th></tr></thead>
+        <tbody>
+        <tr><td><code>description</code></td><td><a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a> (MIRA expects an Item)</td><td>Record → its text</td></tr>
+        <tr><td><code>Item, content, format</code></td><td><a href="https://rdfs.org/sioc/spec/">SIOC</a>, <a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a></td><td>The text itself, and its media type</td></tr>
+        <tr><td><code>textRefersToNode</code></td><td><a href="https://mira.science/schema/textRefersToNode/">MIRA base</a></td><td>A text refers to a record</td></tr>
+        <tr><td><code>contains, isContainedBy</code></td><td><a href="https://essepuntato.it/2008/12/pattern">Pattern ontology</a></td><td>The structure of a document</td></tr>
+        </tbody>
+      </table>
+
+      <div class="box warn">
+        <span class="k">A string in description is read as a link</span>
+        <p>The JSON-LD context reads <code>description</code> as a link. Writing <code>"description": "Some text"</code> silently produces a relative link, not text. To give text inline, use the object form:</p>
+      </div>
+      <pre><code>&quot;description&quot;: {
+  &quot;@type&quot;: &quot;Item&quot;,
+  &quot;format&quot;: &quot;text/markdown&quot;,
+  &quot;content&quot;: &quot;Photo 51 shows an X pattern with 3.4 nm repeats.&quot;
+}</code></pre>
+
+      <h2>In the DNA story</h2>
+      <p>The Photo&nbsp;51 Evidence record can begin as a paragraph in a lab notebook. Its data form starts with a title and a description that links to that paragraph; later, someone adds <code>observationBase</code> and <code>opposes</code>. If the notebook is served in both views, its readers see the same record, with its data in the page header.</p>
+
+      <h2 id="extend">Extend this use case</h2>
+      <div class="box consider">
+        <p>This use case grows through proposals from the community. Have a need it does not cover, or a way to extend it? <a href="https://github.com/MIRA-science/schema/discussions">Propose it on GitHub</a>.</p>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- GET INVOLVED -->
+<section class="involved" id="involved">
+  <div class="wrap reveal">
+    <div class="sec-head">
+      <span class="eyebrow">Get involved</span>
+      <h2>Help establish the shared record for science.</h2>
+    </div>
+    <form class="signup" novalidate data-source="use-case-text-and-data">
+      <input type="text" name="company" class="signup-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <label class="signup-label" for="involved-email">Get updates on MIRA</label>
+      <div class="signup-fields">
+        <input id="involved-email" name="email" type="email" placeholder="you@lab.edu" aria-describedby="involved-email-hint" required />
+        <button type="submit" class="btn btn-primary">Keep me posted</button>
+      </div>
+      <p id="involved-email-hint" class="signup-hint">Occasional updates on MIRA's progress and how to get involved.</p>
+      <p class="signup-done" role="status">Thanks. We will keep you posted.</p>
+      <p class="signup-error" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 96 24" role="img" aria-label="MIRA" xmlns="http://www.w3.org/2000/svg">
+          <title>MIRA</title>
+          <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <line x1="5" y1="6.5" x2="5" y2="17.5"/>
+            <line x1="5" y1="6.5" x2="17" y2="12"/>
+            <line x1="5" y1="17.5" x2="17" y2="12"/>
+          </g>
+          <g fill="currentColor">
+            <circle cx="5" cy="6.5" r="2.7"/>
+            <circle cx="5" cy="17.5" r="2.7"/>
+            <circle cx="17" cy="12" r="3.4"/>
+          </g>
+          <text x="29" y="17" fill="currentColor" font-size="17" font-weight="600" letter-spacing="0.4">MIRA</text>
+        </svg>
+      </div>
+      <p class="tg">Modular Interoperable Research Attribution. An open architecture for collaborative research communication.</p>
+    </div>
+    <div class="foot-end">
+      <p class="ack">With thanks to <a href="https://elifepathways.org" target="_blank" rel="noopener">eLife Pathways</a> for their review</p>
+      <p class="fine">© 2026 MIRA</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const nav=document.getElementById('nav');
+  addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>8),{passive:true});
+
+  /* phone menu */
+  (function(){
+    const btn=document.getElementById('menu-toggle');
+    const links=document.getElementById('nav-links');
+    function set(open){
+      nav.classList.toggle('open',open);
+      btn.setAttribute('aria-expanded',String(open));
+      btn.setAttribute('aria-label',open?'Close menu':'Open menu');
+    }
+    btn.addEventListener('click',()=>set(!nav.classList.contains('open')));
+    links.addEventListener('click',e=>{if(e.target.closest('a'))set(false);});
+    addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){set(false);btn.focus();}});
+    matchMedia('(min-width:901px)').addEventListener('change',e=>{if(e.matches)set(false);});
+  })();
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.14});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  document.querySelectorAll('form.signup').forEach(f=>{
+    const errEl=f.querySelector('.signup-error');
+    const setErr=msg=>{if(errEl)errEl.textContent=msg;f.classList.add('has-error');};
+    f.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const input=f.querySelector('input[type=email]');
+      const email=input?input.value.trim():'';
+      if(!email){f.classList.remove('has-error');if(input)input.focus();return;}
+      const hp=f.querySelector('input[name=company]');
+      const btn=f.querySelector('button[type=submit]');
+      f.classList.remove('has-error');
+      if(btn)btn.disabled=true;
+      try{
+        const res=await fetch('/api/subscribe',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({email:email,source:f.dataset.source||null,company:hp?hp.value:''})
+        });
+        if(res.ok){
+          f.classList.add('done');
+        }else{
+          const data=await res.json().catch(()=>({}));
+          setErr((data&&data.error)||'Something went wrong. Please try again.');
+          if(btn)btn.disabled=false;
+        }
+      }catch(_){
+        setErr('Network error. Please try again.');
+        if(btn)btn.disabled=false;
+      }
+    });
+  });
+
+  /* theme toggle */
+  (function(){
+    const root=document.documentElement;
+    const btn=document.getElementById('theme-toggle');
+    function sync(){
+      const dark=root.getAttribute('data-theme')==='dark';
+      btn.setAttribute('aria-pressed',String(dark));
+      btn.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');
+    }
+    sync();
+    btn.addEventListener('click',()=>{
+      const next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+      root.setAttribute('data-theme',next);
+      try{localStorage.setItem('mira-theme',next);}catch(e){}
+      sync();
+    });
+  })();
+</script>
+</body>
+</html>

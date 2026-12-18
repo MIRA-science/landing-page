@@ -9,5 +9,6 @@ schema:
 	cp -r library public/
 	cp -r privacy public/
 	cp -r seminars public/
+	cp -r use-cases public/
 
 .PHONY: all schema

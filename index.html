@@ -47,6 +47,7 @@
   }
 
   /* NAV */
+  /* submenus: open on hover or keyboard focus; on phones they list inline */
 
   /* HERO */
   .hero{background:var(--hero-bg);color:var(--hero-text);padding:124px 0 108px;border-bottom:0}
@@ -141,6 +142,11 @@
   .duo .block h3{font-size:21px;font-weight:600;letter-spacing:-.02em;margin-bottom:10px}
   .duo .block p{font-size:16px;color:var(--muted);max-width:46ch}
   @media(max-width:720px){.duo{grid-template-columns:1fr;gap:34px}}
+  .sec-more{margin-top:40px}
+  .sec-more a{color:var(--accent);font-weight:500;transition:color .2s}
+  .sec-more a:hover{color:var(--accent-deep)}
+  .sec-more .arr{display:inline-block;transition:transform .22s}
+  .sec-more a:hover .arr{transform:translateX(3px)}
 
   /* audiences — full-width rows */
   .aud .group{margin-top:56px}
@@ -265,8 +271,8 @@
     </a>
     <div class="nav-right">
       <div class="nav-links" id="nav-links">
-        <a href="#what">What it is</a>
-        <a href="#why">Why it matters</a>
+        <div class="nav-group"><a href="#what">What it is</a><div class="nav-sub"><a href="/how-the-schema-works.html">How the schema works</a><a href="/schema/">Schema reference</a></div></div>
+        <div class="nav-group"><a href="#why">Why it matters</a><div class="nav-sub"><a href="/use-cases/">Use cases</a></div></div>
         <a href="#who">Who's using it</a>
         <a href="/blog/">Blog</a>
         <a href="/seminars/">Seminars</a>
@@ -416,6 +422,7 @@
         <p>MIRA is maintained in the open by the teams that build tools around it and the researchers who use it.</p>
       </div>
     </div>
+    <p class="sec-more reveal"><a href="/how-the-schema-works.html">How the schema works <span class="arr" aria-hidden="true">&rarr;</span></a></p>
   </div>
 </section>
 
@@ -477,6 +484,7 @@
         </div>
       </div>
     </div>
+    <p class="sec-more reveal"><a href="/use-cases/">Explore use cases <span class="arr" aria-hidden="true">&rarr;</span></a></p>
   </div>
 </section>
 

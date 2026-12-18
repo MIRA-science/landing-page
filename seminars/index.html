@@ -31,6 +31,7 @@
   .num{font-variant-numeric:tabular-nums}
 
   /* NAV */
+  /* submenus: open on hover or keyboard focus; on phones they list inline */
 
   /* PAGE HEADER */
   .page-head{padding:52px 0 0}
@@ -324,8 +325,8 @@
     </a>
     <div class="nav-right">
       <div class="nav-links" id="nav-links">
-        <a href="/#what">What it is</a>
-        <a href="/#why">Why it matters</a>
+        <div class="nav-group"><a href="/#what">What it is</a><div class="nav-sub"><a href="/how-the-schema-works.html">How the schema works</a><a href="/schema/">Schema reference</a></div></div>
+        <div class="nav-group"><a href="/#why">Why it matters</a><div class="nav-sub"><a href="/use-cases/">Use cases</a></div></div>
         <a href="/#who">Who's using it</a>
         <a href="/blog/">Blog</a>
         <a href="/seminars/" aria-current="page">Seminars</a>

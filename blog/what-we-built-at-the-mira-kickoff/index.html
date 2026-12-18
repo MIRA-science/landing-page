@@ -45,6 +45,7 @@
   }
 
   /* NAV */
+  /* submenus: open on hover or keyboard focus; on phones they list inline */
 
   /* buttons */
   .btn{font-size:15px;font-weight:500;padding:13px 24px;border-radius:8px;display:inline-flex;align-items:center;gap:9px;transition:all .22s ease;cursor:pointer}
@@ -222,8 +223,8 @@
     </a>
     <div class="nav-right">
       <div class="nav-links" id="nav-links">
-        <a href="/#what">What it is</a>
-        <a href="/#why">Why it matters</a>
+        <div class="nav-group"><a href="/#what">What it is</a><div class="nav-sub"><a href="/how-the-schema-works.html">How the schema works</a><a href="/schema/">Schema reference</a></div></div>
+        <div class="nav-group"><a href="/#why">Why it matters</a><div class="nav-sub"><a href="/use-cases/">Use cases</a></div></div>
         <a href="/#who">Who's using it</a>
         <a href="/blog/">Blog</a>
         <a href="/seminars/">Seminars</a>
