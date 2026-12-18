@@ -235,6 +235,5 @@ what coverage counts. `coverage_links` keeps their history, as periods:
 
 Pages: `/use-cases/`, `/proposals/`; shared code in `/entries/` (`entries.js`, `entries.css`).
 
-Tests: REST checks in the adoption repo, `supabase_tests/` (lifecycle, owners, rest, publishing,
-coverage). Run with `sh run.sh <landing-page checkout> <test>.py` after
-`SUPABASE_PROJECT_ID=mira supabase db reset`.
+Tests: REST checks in `supabase/tests/` (lifecycle, owners, rest, publishing, coverage); see its
+README to run them.
