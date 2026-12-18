@@ -215,7 +215,7 @@
     <span class="eyebrow">Use case</span>
     <h1>Meta-discourse: arguing about links</h1>
     <p class="lede">I accept both findings, but not the link between them: I doubt that this evidence really supports that claim. I want to say so, and to see who made the link in the first place.</p>
-    <p class="badges"><span class="badge">Endorsed</span><a class="badge voc" href="https://mira.science/schema/Node/">MIRA base</a><a class="badge voc" href="https://www.w3.org/TR/rdf-schema/#ch_reificationvocab">RDF reification</a></p>
+    <p class="badges"><span class="badge">Endorsed</span><span class="badge">Frames under consideration</span><a class="badge voc" href="https://mira.science/schema/Node/">MIRA base</a><a class="badge voc" href="https://www.w3.org/TR/rdf-schema/#ch_reificationvocab">RDF reification</a></p>
   </div>
 </header>
 
@@ -234,7 +234,6 @@
 
       <h2>How MIRA supports it</h2>
       <p>Every link in the core (<code>supports</code>, <code>opposes</code>, <code>addresses</code>, <code>grounds</code>…) is defined as data, by a <b>relation definition</b>. Besides the direct link, a relation can be recorded as a <b>relation instance</b>: a record in its own right, with a <code>source</code>, a <code>destination</code>, and the shared fields (creator, dates, description). Because it is a record, it can itself be supported, opposed or questioned.</p>
-      <p>Grouping several records into one argument, such as a claim with its evidence and the reasoning that connects them, is not covered yet.</p>
 
       <h2>Terms</h2>
       <table class="terms">
@@ -260,9 +259,15 @@
   &quot;creator&quot;: &quot;https://example.org/accounts/franklin&quot;
 }</code></pre>
 
-      <h2 id="extend">Extend this use case</h2>
+      <h2 id="under-consideration">Under consideration</h2>
       <div class="box consider">
-        <p>This use case grows through proposals from the community. Have a need it does not cover, or a way to extend it? <a href="https://github.com/MIRA-science/schema/discussions">Propose it on GitHub</a>.</p>
+        <span class="k">Open questions</span>
+        <ul>
+          <li><b>Frames and evidence bundles.</b> Grouping records into a structured whole, such as an evidence bundle (a claim, the evidence for it, and the reasoning that connects them), with smaller frames that can be inferred rather than stated.</li>
+          <li><b>Moving MIRA base to its own namespace.</b> Clients that use the short names in the JSON-LD context would see no change; for those that write full IRIs, the old ones would stay declared equivalent to the new ones for a while.</li>
+          <li><b>How strictly links are checked.</b> Whether the kinds of record at each end of a link are enforced or implied, and the open decision on more specific versions of <code>description</code> and <code>creator</code>.</li>
+        </ul>
+        <p>Have a view, or a need this page does not cover? <a href="https://github.com/MIRA-science/schema/discussions">Join the discussion on GitHub</a>.</p>
       </div>
     </div>
   </div>

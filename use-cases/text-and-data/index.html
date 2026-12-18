@@ -215,7 +215,7 @@
     <span class="eyebrow">Use case</span>
     <h1>Text and data: a record and its text</h1>
     <p class="lede">I want to write in my own words first and add structure where it helps, without having to formalize everything up front, and without losing what I wrote. My readers want the text; tools and agents want the data.</p>
-    <p class="badges"><span class="badge">Endorsed</span><a class="badge voc" href="https://rdfs.org/sioc/spec/">SIOC</a><a class="badge voc" href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a><a class="badge voc" href="https://essepuntato.it/2008/12/pattern">Pattern ontology</a></p>
+    <p class="badges"><span class="badge">Endorsed</span><span class="badge">Serving two views under consideration</span><a class="badge voc" href="https://rdfs.org/sioc/spec/">SIOC</a><a class="badge voc" href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Terms</a><a class="badge voc" href="https://essepuntato.it/2008/12/pattern">Pattern ontology</a></p>
   </div>
 </header>
 
@@ -240,7 +240,7 @@
         <li><b>The data:</b> JSON-LD, whose <code>description</code> links to the record’s text.</li>
         <li><b>The text:</b> an HTML page that carries the record’s JSON-LD in its header.</li>
       </ul>
-      <p>MIRA does not require records to be served this way.</p>
+      <p>Whether MIRA should expect records to be served this way is still under consideration (see below).</p>
 
       <h2>Where it attaches to the core</h2>
       <ul>
@@ -272,9 +272,17 @@
       <h2>In the DNA story</h2>
       <p>The Photo&nbsp;51 Evidence record can begin as a paragraph in a lab notebook. Its data form starts with a title and a description that links to that paragraph; later, someone adds <code>observationBase</code> and <code>opposes</code>. If the notebook is served in both views, its readers see the same record, with its data in the page header.</p>
 
-      <h2 id="extend">Extend this use case</h2>
+      <h2 id="under-consideration">Under consideration</h2>
       <div class="box consider">
-        <p>This use case grows through proposals from the community. Have a need it does not cover, or a way to extend it? <a href="https://github.com/MIRA-science/schema/discussions">Propose it on GitHub</a>.</p>
+        <span class="k">Open questions</span>
+        <ul>
+          <li><b>Serving two views.</b> Whether records should be served both as data that links to its text and as text that carries its data, as some tools already do.</li>
+          <li><b>Plain-text descriptions.</b> Letting simple producers write a plain string, through a separate <code>descriptionText</code> term, so <code>description</code> keeps its meaning (a postponed proposal).</li>
+          <li><b>RDFa spans.</b> Marking spans of the HTML text as restating fields of the data, so the text itself carries the structure.</li>
+          <li><b>HTML content.</b> Keeping <code>sioc:content</code> for plain text and putting HTML in <code>content:encoded</code>.</li>
+          <li><b>One subject for both views.</b> The JSON-LD embedded in the text should name the data’s address, so both views describe the same record.</li>
+        </ul>
+        <p>Have a view, or a need this page does not cover? <a href="https://github.com/MIRA-science/schema/discussions">Join the discussion on GitHub</a>.</p>
       </div>
     </div>
   </div>
