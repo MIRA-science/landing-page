@@ -37,6 +37,7 @@
   }
 
   /* NAV */
+  /* submenus: open on hover or keyboard focus; on phones they list inline */
 
   /* HERO */
   .hero{background:var(--hero-bg);color:var(--hero-text);padding:124px 0 108px;border-bottom:0}
@@ -96,7 +97,7 @@
   [data-theme="dark"] .st-protocol{--sc:#C77FE0}
   [data-theme="dark"] .st-request{--sc:#7B8AF0}
   @media(max-width:860px){
-    .schema-grid{grid-template-columns:1fr;gap:0}
+    .schema-grid{grid-template-columns:minmax(0,1fr);gap:0}
     .schema-fig{position:sticky;top:66px;order:-1;background:var(--bg);padding:10px 0 6px;z-index:5}
     .schema-fig svg{max-width:240px}
     .s-step{min-height:46vh}
@@ -117,6 +118,62 @@
   .se-addresses{--nc:#5BA756}.se-so{--nc:#E6827A}.se-grounds{--nc:#5E9EED}
   .se-follows{--nc:#C77FE0}.se-rf,.se-rt{--nc:#5566E4}
   [data-theme="dark"] .sn-request,[data-theme="dark"] .se-rf,[data-theme="dark"] .se-rt{--nc:#7B8AF0}
+
+  /* step detail: definition, DNA example, relations, shared fields */
+  .st-question{--nc:#E6B158}.st-claim{--nc:#5BA756}.st-evidence{--nc:#E6827A}
+  .st-study{--nc:#5E9EED}.st-protocol{--nc:#C77FE0}.st-request{--nc:#5566E4}.st-graph{--nc:var(--accent)}
+  [data-theme="dark"] .st-request{--nc:#7B8AF0}
+  .s-step{padding:28px 0}
+  .s-step .nlab{max-width:none}
+  .s-step .nlab .also{margin-left:12px;color:var(--faint);letter-spacing:.04em;text-transform:none}
+  .s-step .def{font-size:15px;color:var(--ink-2);border-left:2px solid var(--nc);padding-left:12px;margin-top:16px}
+  .s-step .def span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .s-step .ex{background:color-mix(in srgb,var(--nc) 9%,var(--card-bg));border-radius:12px;padding:14px 16px;margin-top:16px;max-width:52ch}
+  .s-step .ex .tag{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--sc);margin-bottom:6px}
+  .s-step .ex-row{display:flex;gap:14px;align-items:flex-start}
+  .s-step .ex .artifact{flex:none;border-radius:8px}
+  .s-step .ex .lead{font-size:16.5px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+  .s-step .ex .note{font-size:14.5px;color:var(--muted);margin-top:4px}
+  .s-step .rel{margin-top:18px}
+  .s-step .rel-label{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 0 8px}
+  .s-step .rel-label .on{color:var(--sc)}
+  .s-step .none{font-size:14.5px;font-style:italic;color:var(--muted)}
+  .s-step .snote{font-size:14.5px;color:var(--muted);margin-top:14px;max-width:52ch}
+  .s-step code{font-family:var(--mono);font-size:.9em}
+  .attrs{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{font-family:var(--mono);font-size:12px;line-height:1;display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;
+    border:1px solid color-mix(in srgb,var(--nc) 50%,transparent);background:color-mix(in srgb,var(--nc) 13%,var(--card-bg));color:var(--sc);cursor:help;transition:border-color .2s,box-shadow .2s}
+  .pill.inv{background:transparent;border-style:dashed}
+  .pill{max-width:100%;flex-wrap:wrap;text-align:left}
+  .pill .ar{color:var(--nc);font-weight:600}
+  .pill .tg{color:var(--ink-2)}
+  .pill .many{font-size:.9em;font-style:italic;opacity:.75}
+  .pill:hover,.pill[aria-expanded="true"]{border-color:var(--nc);box-shadow:0 0 0 3px color-mix(in srgb,var(--nc) 22%,transparent)}
+  .pill:focus-visible,.fields .f:focus-visible{outline:2px solid var(--nc);outline-offset:2px}
+  .s-step .step-links{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px}
+  .s-step .step-links a{color:var(--accent);font-weight:500}
+  .s-step .step-links a:hover{color:var(--accent-deep)}
+  .fields{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card-bg);max-width:52ch}
+  .s-step .fields + p{margin-top:16px}
+  .s-step .fields-h{max-width:none;display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .fields-h .src{text-transform:none;letter-spacing:0;color:var(--faint)}
+  .s-step .frow{display:grid;max-width:none;color:var(--ink-2);grid-template-columns:92px 1fr;gap:10px;font-size:14.5px;padding:3px 0}
+  .frow b{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);padding-top:3px}
+  .fields .f{font-family:var(--mono);font-size:13px;color:var(--ink-2);background:none;border:0;padding:0;cursor:help;
+    text-decoration:underline dotted var(--faint);text-underline-offset:3px}
+  .fields .f:hover,.fields .f[aria-expanded="true"]{color:var(--accent);text-decoration-color:var(--accent)}
+  .h-tap{display:none}
+  @media(hover:none){.h-hover{display:none}.h-tap{display:inline}}
+  /* one shared tooltip for fields, relation pills and diagram links */
+  .tip{position:fixed;z-index:80;max-width:300px;padding:10px 12px;border-radius:10px;background:var(--card-bg);color:var(--ink-2);
+    border:1px solid var(--line);box-shadow:0 14px 32px -16px rgba(0,0,0,.35);font-size:14px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .15s}
+  .tip.is-on{opacity:1}
+  .tip code{font-family:var(--mono);font-size:.9em}
+  .ehit{fill:transparent;cursor:help;pointer-events:all}
+  .s-edge.is-ghost .ehit{pointer-events:none}
+  #beyond{background:var(--bg)}
+  .uc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media(max-width:560px){.uc-cards{grid-template-columns:1fr}}
 
   /* SECTION */
   section{padding:104px 0;border-bottom:0;transition:background-color .3s ease}
@@ -240,8 +297,8 @@
     </a>
     <div class="nav-right">
       <div class="nav-links" id="nav-links">
-        <a href="/#what">What it is</a>
-        <a href="/#why">Why it matters</a>
+        <div class="nav-group"><a href="/#what">What it is</a><div class="nav-sub"><a href="/how-the-schema-works.html">How the schema works</a><a href="/schema/">Full schema</a></div></div>
+        <div class="nav-group"><a href="/#why">Why it matters</a><div class="nav-sub"><a href="/use-cases/">Use cases</a></div></div>
         <a href="/#who">Who's using it</a>
         <a href="/blog/">Blog</a>
         <a href="/seminars/">Seminars</a>
@@ -267,7 +324,7 @@
     <a class="back" href="/"><span class="arr" aria-hidden="true">←</span> Back to MIRA</a>
     <span class="eyebrow">The medium</span>
     <h1>How the schema works.</h1>
-    <p class="lede">A finding in MIRA is not one document. It is six kinds of record, each signed and separately citable, linked into a graph a whole field can query. Scroll to build one up, one record at a time.</p>
+    <p class="lede">A finding in MIRA is not one document. It is six kinds of record, each signed and separately citable, linked into a graph a whole field can query. Scroll to build one up, one record at a time, using a famous result: the structure of DNA.</p>
   </div>
 </header>
 
@@ -275,40 +332,119 @@
 <section id="schema" class="schema">
   <div class="wrap schema-grid">
     <div class="schema-steps">
+      <div class="s-step st-graph" data-b="7" data-p="7">
+        <p class="nlab">The whole picture</p>
+        <h3>Six kinds of record. The meaning is in the links.</h3>
+        <p>Every record carries the same eight fields, so what makes a claim a claim, or a study a study, is what it points at. Keeping the kinds apart is what lets you ask which layer a problem is in: is the claim contested, the evidence not reproduced, or the figure itself unsound?</p>
+        <div class="fields">
+          <p class="fields-h"><span>The eight fields on every record</span><span class="src"><span class="h-hover">hover a name</span><span class="h-tap">tap a name</span></span></p>
+          <p class="frow"><b>identity</b><span class="fs"><button class="f" type="button" aria-expanded="false" data-tip="A short name for the record: what you would see in a list.">title</button><span aria-hidden="true"> · </span><button class="f" type="button" aria-expanded="false" data-tip="The record’s own text: the claim as written, the note as typed.">content</button><span aria-hidden="true"> · </span><button class="f" type="button" aria-expanded="false" data-tip="What kind of text &lt;code&gt;content&lt;/code&gt; is: plain text, Markdown, HTML.">format</button></span></p>
+          <p class="frow"><b>provenance</b><span class="fs"><button class="f" type="button" aria-expanded="false" data-tip="The account that posted it: a person, a group, or a piece of software. A record can name several.">creator</button><span aria-hidden="true"> · </span><button class="f" type="button" aria-expanded="false" data-tip="When the record was first posted.">created</button><span aria-hidden="true"> · </span><button class="f" type="button" aria-expanded="false" data-tip="When it last changed. Records are revised, not overwritten in silence.">modified</button></span></p>
+          <p class="frow"><b>context</b><span class="fs"><button class="f" type="button" aria-expanded="false" data-tip="The readable version of the record: a linked text document that mirrors its data. See the &lt;i&gt;Text and data&lt;/i&gt; use case below.">description</button><span aria-hidden="true"> · </span><button class="f" type="button" aria-expanded="false" data-tip="The collection this record belongs to: a lab’s space, a project, a notebook.">has_container</button></span></p>
+        </div>
+        <p>We will build one famous result a record at a time: <b>the structure of DNA</b>. Each link label in the diagram explains itself: <span class="h-hover">hover it</span><span class="h-tap">tap it</span>.</p>
+      </div>
       <div class="s-step st-question" data-b="1" data-p="0">
-        <p class="nlab">01 · Question</p>
+        <p class="nlab">01 · Question<span class="also">research goal · research unknown</span></p>
         <h3>It starts with an unknown.</h3>
-        <p>A scientific unknown, pinned down as its own citable record - a durable target every claim in the field can aim at.</p>
+        <p>A scientific unknown, pinned down as its own citable record: a durable target every claim in the field can aim at.</p>
+        <p class="def"><span>In the schema</span>A scientific unknown we want to make known, addressable by the systematic application of research methods.</p>
+        <div class="ex">
+          <p class="tag">In the DNA story</p>
+          <div class="ex-row"><div><p class="lead">What is the 3-D structure of DNA?</p><p class="note">Why it matters: the mechanism of genetic inheritance turns on the answer.</p></div></div>
+        </div>
+        <div class="rel">
+          <p class="rel-label">Pointed to by</p>
+          <div class="attrs"><button type="button" class="pill inv" data-tip="The claims proposing answers here: &lt;code&gt;addresses&lt;/code&gt;, read from the question’s end." aria-expanded="false">addressedBy<span class="ar">←</span><span class="tg">Claim</span></button></div>
+        </div>
+        <p class="snote">Question and Protocol are the schema’s two <b>anchors</b>: durable things other records reach for.</p>
       </div>
       <div class="s-step st-claim" data-b="2" data-p="1">
-        <p class="nlab">02 · Claim</p>
+        <p class="nlab">02 · Claim<span class="also">hypothesis</span></p>
         <h3>A claim proposes an answer.</h3>
-        <p>Atomic, and allowed to be wrong. A claim addresses its question and stays in the record even when the field turns against it - being contested is data, not deletion.</p>
+        <p>Atomic assertion about the world. A claim addresses its question.</p>
+        <p class="def"><span>In the schema</span>An atomic, generalized assertion about the world that (proposes to) answer a research question.</p>
+        <div class="ex">
+          <p class="tag">In the DNA story</p>
+          <div class="ex-row"><div><p class="lead">DNA forms a double helix.</p><p class="note">Watson &amp; Crick, 1953: “a radically different structure… two helical chains each coiled round the same axis.”</p></div></div>
+        </div>
+        <div class="rel">
+          <p class="rel-label"><span class="on">Claim</span> points to</p>
+          <div class="attrs"><button type="button" class="pill" data-tip="The open question this claim proposes to answer." aria-expanded="false">addresses<span class="ar">→</span><span class="tg">Question</span></button><button type="button" class="pill" data-tip="A claim this argues for. Claims and Evidence can both take sides." aria-expanded="false">supports<span class="ar">→</span><span class="tg">Claim</span></button><button type="button" class="pill" data-tip="A claim this argues against. Claims and Evidence can both take sides." aria-expanded="false">opposes<span class="ar">→</span><span class="tg">Claim</span></button></div>
+          <p class="rel-label">Pointed to by</p>
+          <div class="attrs"><button type="button" class="pill inv" data-tip="Evidence or claims in favour: &lt;code&gt;supports&lt;/code&gt;, read from the claim’s end." aria-expanded="false">supportedBy<span class="ar">←</span><span class="tg">Evidence or Claim</span></button><button type="button" class="pill inv" data-tip="Evidence or claims against: &lt;code&gt;opposes&lt;/code&gt;, read from the claim’s end." aria-expanded="false">opposedBy<span class="ar">←</span><span class="tg">Evidence or Claim</span></button></div>
+        </div>
+        <p class="snote"><code>supports</code> and <code>opposes</code> are the pair that make a graph <i>argue</i> rather than merely cite.</p>
       </div>
       <div class="s-step st-evidence" data-b="3" data-p="2">
-        <p class="nlab">03 · Evidence</p>
+        <p class="nlab">03 · Evidence<span class="also">result · observation · data artifact</span></p>
         <h3>Evidence takes a side.</h3>
-        <p>One empirical observation that supports or opposes a claim, pointing back at the figure, the dataset, the paper it came from. A claim can be traced down to the literal pixels.</p>
+        <p>One empirical observation that supports or opposes a claim. It says in plain words what was seen, and points back at the figure, the experiment and the paper it came from. A claim can be traced down to the literal pixels.</p>
+        <p class="def"><span>In the schema</span>A specific empirical observation from a particular application of a research method.</p>
+        <div class="ex">
+          <p class="tag">In the DNA story</p>
+          <div class="ex-row"><svg class="artifact" width="54" height="54" viewBox="0 0 62 62" aria-hidden="true"><rect width="62" height="62" rx="8" fill="#181821"/><g fill="#efeede" opacity=".9"><g transform="translate(31 31) rotate(45)"><ellipse cx="0" cy="-20" rx="2.33" ry="3.4" opacity="0.412"/><ellipse cx="0" cy="-12" rx="5.00" ry="3.4" opacity="0.647"/><ellipse cx="0" cy="12" rx="5.00" ry="3.4" opacity="0.647"/><ellipse cx="0" cy="20" rx="2.33" ry="3.4" opacity="0.412"/></g><g transform="translate(31 31) rotate(-45)"><ellipse cx="0" cy="-20" rx="2.33" ry="3.4" opacity="0.412"/><ellipse cx="0" cy="-12" rx="5.00" ry="3.4" opacity="0.647"/><ellipse cx="0" cy="12" rx="5.00" ry="3.4" opacity="0.647"/><ellipse cx="0" cy="20" rx="2.33" ry="3.4" opacity="0.412"/></g><circle cx="31" cy="31" r="2.2"/></g></svg><div><p class="lead">Photo 51: X-ray diffraction of DNA fibres shows a repeating “X” with 3.4 nm periodicity.</p><p class="note">Franklin &amp; Gosling, 1953: “our general ideas are not inconsistent with the model proposed by Watson and Crick”, so this Evidence <b>supports</b> the double helix, and <b>opposes</b> the triple helix Pauling &amp; Corey had proposed that same year.</p></div></div>
+        </div>
+        <div class="rel">
+          <p class="rel-label"><span class="on">Evidence</span> points to</p>
+          <div class="attrs"><button type="button" class="pill" data-tip="A claim this argues for. Claims and Evidence can both take sides." aria-expanded="false">supports<span class="ar">→</span><span class="tg">Claim</span></button><button type="button" class="pill" data-tip="A claim this argues against. Claims and Evidence can both take sides." aria-expanded="false">opposes<span class="ar">→</span><span class="tg">Claim</span></button></div>
+        </div>
+        <div class="fields">
+          <p class="fields-h"><span>What the evidence records</span><span class="src"><span class="h-hover">hover a name</span><span class="h-tap">tap a name</span></span></p>
+          <p class="frow"><b>what</b><span class="fs"><button class="f" type="button" aria-expanded="false" data-tip="The key image or artifact itself (figure, blot, dataset), kept as a pointer, never a payload.">observationBase</button></span></p>
+          <p class="frow"><b>where from</b><span class="fs"><button class="f" type="button" aria-expanded="false" data-tip="The experiment, analysis or proof that produced the observation.">observationOriginActivity</button><span aria-hidden="true"> · </span><button class="f" type="button" aria-expanded="false" data-tip="The paper that reported it.">sourceDocument</button></span></p>
+        </div>
       </div>
       <div class="s-step st-study" data-b="4" data-p="3">
-        <p class="nlab">04 · Study</p>
+        <p class="nlab">04 · Study<span class="also">experiment · analysis · event</span></p>
         <h3>The study is the event.</h3>
         <p>Who did what, when, with which data and software. The experiment grounds its evidence, so the same method run in two labs can be compared side by side.</p>
+        <p class="def"><span>In the schema</span>An activity (an experiment or analysis) that produces evidence.</p>
+        <div class="ex">
+          <p class="tag">In the DNA story</p>
+          <div class="ex-row"><div><p class="lead">X-ray diffraction of calf-thymus DNA fibres.</p><p class="note">May 3: obtained calf thymus… June 8: prepared fibres… exposed the film for 62 hours…</p></div></div>
+        </div>
+        <div class="rel">
+          <p class="rel-label"><span class="on">Study</span> points to</p>
+          <div class="attrs"><button type="button" class="pill" data-tip="The reusable recipe this study ran." aria-expanded="false">follows<span class="ar">→</span><span class="tg">Protocol</span></button><button type="button" class="pill" data-tip="The evidence this study produced." aria-expanded="false">grounds<span class="ar">→</span><span class="tg">Evidence</span></button></div>
+          <p class="rel-label">Pointed to by</p>
+          <div class="attrs"><button type="button" class="pill inv" data-tip="Requests asking for this study to be run. There is no inverse slot: the link is stored on the Request, as &lt;code&gt;request_for&lt;/code&gt;." aria-expanded="false"><span class="tg">Request</span><span class="ar">·</span>request_for<span class="ar">→</span></button></div>
+        </div>
+        <p class="snote">Not all evidence comes from a study: a proof, or a counter-example found in the field, can stand on its own. Study and Protocol are the schema’s two kinds of <a href="https://www.w3.org/TR/prov-o/#Activity">PROV-O <b>Activity</b></a>: the doing, kept apart from the finding.</p>
       </div>
       <div class="s-step st-protocol" data-b="5" data-p="4">
-        <p class="nlab">05 · Protocol</p>
+        <p class="nlab">05 · Protocol<span class="also">method</span></p>
         <h3>The protocol is the recipe.</h3>
         <p>Written once, followed many times. Keep the method separate from the run, and a flawed result stops looking like a flawed method.</p>
+        <p class="def"><span>In the schema</span>The method or experimental approach a Study follows to generate the evidence.</p>
+        <div class="ex">
+          <p class="tag">In the DNA story</p>
+          <div class="ex-row"><div><p class="lead">Isolate deoxyribose from calf thymus by… prepare the X-ray chamber by… place the fibres in the beam…</p><p class="note">A recipe, written once: many Studies can follow it.</p></div></div>
+        </div>
+        <div class="rel">
+          <p class="rel-label">Pointed to by</p>
+          <div class="attrs"><button type="button" class="pill inv" data-tip="The studies that have run this recipe. There is no inverse slot: the link is stored on the Study, as &lt;code&gt;follows&lt;/code&gt;." aria-expanded="false"><span class="tg">Study</span><span class="ar">·</span>follows<span class="ar">→</span></button></div>
+        </div>
       </div>
       <div class="s-step st-request" data-b="6" data-p="5">
-        <p class="nlab">06 · Request</p>
+        <p class="nlab">06 · Request<span class="also">need · issue · idea</span></p>
         <h3>Missing work gets a record too.</h3>
-        <p>A request marks the experiment nobody has run yet, or the claim that needs settling - open asks sit in the graph until someone picks them up.</p>
+        <p>A request marks the experiment nobody has run yet, or the claim that needs settling: open asks sit in the graph until someone picks them up.</p>
+        <p class="def"><span>In the schema</span>A unit of work the community can pick up, shaped like an issue in a tracker.</p>
+        <div class="ex">
+          <p class="tag">In the DNA story</p>
+          <div class="ex-row"><div><p class="lead">Requested: a cleaner diffraction run to settle two strands vs. three.</p><p class="note">Unclaimed: it sits in the graph until someone picks it up.</p></div></div>
+        </div>
+        <div class="rel">
+          <p class="rel-label"><span class="on">Request</span> points to</p>
+          <div class="attrs"><button type="button" class="pill" data-tip="The study this request wants someone to run." aria-expanded="false">request_for<span class="ar">→</span><span class="tg">Study</span></button><button type="button" class="pill" data-tip="The claim this request wants settled." aria-expanded="false">request_target<span class="ar">→</span><span class="tg">Claim</span></button></div>
+        </div>
       </div>
       <div class="s-step st-graph" data-b="7" data-p="6">
         <p class="nlab">The graph</p>
         <h3>Six records. One queryable field.</h3>
-        <p>Every record signed, dated, and linked. A funder - or an AI agent - can ask a live field which claims hold, which are contested, and which questions are still open.</p>
+        <p>Every record signed, dated, and linked. A funder, or an AI agent, can ask a live field which claims hold, which are contested, and which questions are still open. The triple helix stays in the record, with the evidence that opposes it.</p>
+        <p class="step-links"><a href="/schema/">Full schema <span class="arr" aria-hidden="true">&rarr;</span></a><a href="#beyond">Beyond the core <span class="arr" aria-hidden="true">&darr;</span></a></p>
       </div>
     </div>
     <div class="schema-fig" id="schema-fig" aria-hidden="true">
@@ -328,6 +464,44 @@
         <g class="s-node sn-request" data-appear="6"><rect x="218" y="263" width="96" height="34" rx="9"/><text x="266" y="281">Request</text></g>
       </svg>
     </div>
+  </div>
+</section>
+
+<!-- BEYOND THE CORE -->
+<section id="beyond">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Beyond the core</span>
+      <h2>The core is small on purpose.</h2>
+      <p class="sub">People using MIRA, and agents too, also need to show exactly what was done, know who published a finding, write before they formalize, and argue about the links themselves. For these, MIRA builds on established vocabularies rather than inventing its own. Each use case has its own page, and each is open to proposals that extend it.</p>
+    </div>
+    <div class="tools uc-cards reveal">
+      <a class="tool-card" href="/use-cases/experiment-structure/">
+        <div class="tool-logo">Ex</div>
+        <div class="nm">Experiment structure and data</div>
+        <div class="ds">Show exactly what was done, and where its data lives. PROV-O and RO-Crate.</div>
+        <div class="more">Read the use case &rarr;</div>
+      </a>
+      <a class="tool-card" href="/use-cases/provenance-publication/">
+        <div class="tool-logo">Pr</div>
+        <div class="nm">Provenance and publication history</div>
+        <div class="ds">Know who posted a finding and which paper reported it. DCMI Terms, SIOC, FOAF.</div>
+        <div class="more">Read the use case &rarr;</div>
+      </a>
+      <a class="tool-card" href="/use-cases/text-and-data/">
+        <div class="tool-logo">Tx</div>
+        <div class="nm">Text and data: a record and its text</div>
+        <div class="ds">Write first, add structure later, keep the text.</div>
+        <div class="more">Read the use case &rarr;</div>
+      </a>
+      <a class="tool-card" href="/use-cases/meta-discourse/">
+        <div class="tool-logo">Md</div>
+        <div class="nm">Meta-discourse</div>
+        <div class="ds">Dispute how two findings are linked, not the findings.</div>
+        <div class="more">Read the use case &rarr;</div>
+      </a>
+    </div>
+    <p class="back-home reveal"><a class="btn btn-primary" href="/use-cases/">All use cases <span class="arr" aria-hidden="true">&rarr;</span></a></p>
   </div>
 </section>
 
@@ -488,7 +662,7 @@
       el.classList.toggle('is-active',a>p&&a<=b);
     });
   }
-  setB(1,0);
+  setB(7,7);
   steps[0].classList.add('is-in');
 
   /* The activation band has to sit BELOW the sticky figure, or the step that
@@ -520,6 +694,89 @@
   var rt=null;
   addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(observe,180);},{passive:true});
   addEventListener('orientationchange',function(){clearTimeout(rt);rt=setTimeout(observe,180);});
+})();
+</script>
+<script>
+/* Explainers: the eight fields, the relation pills and the diagram's link labels
+   share one tooltip, opened by hover, tap or keyboard focus. */
+(function(){
+  var EDGE_TIPS={
+    addresses:'<code>Claim → Question</code>: proposes an answer to this open question.',
+    so:'<code>Evidence / Claim → Claim</code>: takes a side. The pair that lets a graph argue, not just cite.',
+    grounds:'<code>Study → Evidence</code>: the experiment that produced the observation.',
+    follows:'<code>Study → Protocol</code>: one run of a reusable recipe.',
+    rf:'<code>Request → Study</code>: the work this request wants run.',
+    rt:'<code>Request → Claim</code>: the claim this request wants settled.'
+  };
+  var fig=document.getElementById('schema-fig');
+  if(fig){
+    [].forEach.call(fig.querySelectorAll('.s-edge'),function(g){
+      var key=[].filter.call(g.classList,function(c){return c.indexOf('se-')===0;})[0];
+      key=key&&key.slice(3);
+      if(!EDGE_TIPS[key])return;
+      var x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+      [].forEach.call(g.querySelectorAll('.s-elabel'),function(t){
+        var b=t.getBBox();
+        x1=Math.min(x1,b.x);y1=Math.min(y1,b.y);x2=Math.max(x2,b.x+b.width);y2=Math.max(y2,b.y+b.height);
+      });
+      var pad=7,r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      r.setAttribute('class','ehit');
+      r.setAttribute('x',x1-pad);r.setAttribute('y',y1-pad);
+      r.setAttribute('width',(x2-x1)+2*pad);r.setAttribute('height',(y2-y1)+2*pad);
+      r.setAttribute('data-tip',EDGE_TIPS[key]);
+      g.appendChild(r);
+    });
+  }
+
+  var tip=document.createElement('div');
+  tip.className='tip';tip.setAttribute('role','tooltip');tip.id='schema-tip';
+  document.body.appendChild(tip);
+  var tipFor=null;
+  function show(el){
+    if(tipFor===el)return;
+    if(tipFor)hide();
+    tipFor=el;
+    tip.innerHTML=el.getAttribute('data-tip');
+    tip.classList.add('is-on');
+    if(el.tagName==='BUTTON'){el.setAttribute('aria-expanded','true');el.setAttribute('aria-describedby','schema-tip');}
+    /* park at the origin first: a fixed box shrinks to fit what is left of the
+       viewport, so measuring at the previous position under-reports its width */
+    tip.style.left='0px';tip.style.top='0px';
+    var r=el.getBoundingClientRect(),t=tip.getBoundingClientRect(),pad=10;
+    var left=Math.max(pad,Math.min(r.left+r.width/2-t.width/2,innerWidth-t.width-pad));
+    var below=r.bottom+8;
+    tip.style.left=left+'px';
+    tip.style.top=((below+t.height>innerHeight-pad)?r.top-t.height-8:below)+'px';
+  }
+  function hide(){
+    if(!tipFor)return;
+    if(tipFor.tagName==='BUTTON'){tipFor.setAttribute('aria-expanded','false');tipFor.removeAttribute('aria-describedby');}
+    tipFor=null;tip.classList.remove('is-on');
+  }
+  document.addEventListener('pointerover',function(e){
+    var el=e.target.closest&&e.target.closest('[data-tip]');
+    if(el&&e.pointerType==='mouse')show(el);
+  });
+  document.addEventListener('pointerout',function(e){
+    if(e.pointerType!=='mouse')return;
+    var el=e.target.closest&&e.target.closest('[data-tip]');
+    if(el&&el===tipFor&&!el.contains(e.relatedTarget))hide();
+  });
+  document.addEventListener('click',function(e){
+    var el=e.target.closest&&e.target.closest('[data-tip]');
+    if(el){
+      if(el!==tipFor)show(el);
+      else if(e.pointerType!=='mouse')hide();   /* a tap toggles; a mouse click keeps what hover opened */
+    }else hide();
+  });
+  document.addEventListener('focusin',function(e){
+    var el=e.target.closest&&e.target.closest('[data-tip]');
+    if(el&&el.matches(':focus-visible'))show(el);
+    else if(!el)hide();
+  });
+  addEventListener('keydown',function(e){if(e.key==='Escape')hide();});
+  addEventListener('scroll',hide,{passive:true});
+  addEventListener('resize',hide);
 })();
 </script>
 </body>
