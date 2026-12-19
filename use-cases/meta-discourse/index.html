@@ -187,7 +187,7 @@
     </a>
     <div class="nav-right">
       <div class="nav-links" id="nav-links">
-        <div class="nav-group"><a href="/#what">What it is</a><div class="nav-sub"><a href="/how-the-schema-works.html">How the schema works</a><a href="/schema/">Schema reference</a></div></div>
+        <div class="nav-group"><a href="/#what">What it is</a><div class="nav-sub"><a href="/how-the-schema-works.html">How the schema works</a><a href="/schema/">Full schema</a></div></div>
         <div class="nav-group"><a href="/#why">Why it matters</a><div class="nav-sub"><a href="/use-cases/">Use cases</a></div></div>
         <a href="/#who">Who's using it</a>
         <a href="/blog/">Blog</a>
@@ -234,6 +234,7 @@
 
       <h2>How MIRA supports it</h2>
       <p>Every link in the core (<code>supports</code>, <code>opposes</code>, <code>addresses</code>, <code>grounds</code>…) is defined as data, by a <b>relation definition</b>. Besides the direct link, a relation can be recorded as a <b>relation instance</b>: a record in its own right, with a <code>source</code>, a <code>destination</code>, and the shared fields (creator, dates, description). Because it is a record, it can itself be supported, opposed or questioned.</p>
+      <p>The same holds one step down, for an observation. Evidence says what was seen in its own title. Someone may accept the data but not that reading of it. The optional <code>observationStatement</code> then points at a Claim that states the observation, which others can support or oppose like any claim. It is not the claim the evidence argues for: that is <code>supports</code> or <code>opposes</code>.</p>
       <p>Grouping several records into one argument, such as a claim with its evidence and the reasoning that connects them, is not covered yet.</p>
 
       <h2>Terms</h2>
@@ -243,6 +244,7 @@
         <tr><td><code>RelationInstance</code></td><td><a href="https://mira.science/schema/RelationInstance/">MIRA base</a> (an <code>rdf:Statement</code>)</td><td>A link, recorded as a record</td></tr>
         <tr><td><code>source, destination</code></td><td><a href="https://mira.science/schema/RelationInstance/">MIRA base</a></td><td>The two ends of the link</td></tr>
         <tr><td><code>RelationDef, domain, range</code></td><td><a href="https://mira.science/schema/RelationDef/">MIRA base</a></td><td>A kind of link, defined as data</td></tr>
+        <tr><td><code>observationStatement</code></td><td>MIRA</td><td>Evidence → a Claim stating what was seen (optional)</td></tr>
         <tr><td><code>NodeSchema</code></td><td><a href="https://mira.science/schema/NodeSchema/">MIRA base</a></td><td>The kind of a record type: what Claim or Evidence are instances of</td></tr>
         </tbody>
       </table>

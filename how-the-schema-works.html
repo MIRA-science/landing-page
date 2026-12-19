@@ -297,7 +297,7 @@
     </a>
     <div class="nav-right">
       <div class="nav-links" id="nav-links">
-        <div class="nav-group"><a href="/#what">What it is</a><div class="nav-sub"><a href="/how-the-schema-works.html">How the schema works</a><a href="/schema/">Schema reference</a></div></div>
+        <div class="nav-group"><a href="/#what">What it is</a><div class="nav-sub"><a href="/how-the-schema-works.html">How the schema works</a><a href="/schema/">Full schema</a></div></div>
         <div class="nav-group"><a href="/#why">Why it matters</a><div class="nav-sub"><a href="/use-cases/">Use cases</a></div></div>
         <a href="/#who">Who's using it</a>
         <a href="/blog/">Blog</a>
@@ -354,46 +354,46 @@
           <div class="ex-row"><div><p class="lead">What is the 3-D structure of DNA?</p><p class="note">Why it matters: the mechanism of genetic inheritance turns on the answer.</p></div></div>
         </div>
         <div class="rel">
-          <p class="rel-label"><span class="on">Question</span> points to</p>
-          <p class="none">Nothing: other records reach for it.</p>
           <p class="rel-label">Pointed to by</p>
-          <div class="attrs"><button type="button" class="pill inv" data-tip="The claims proposing answers here: &lt;code&gt;addresses&lt;/code&gt;, read from the question’s end." aria-expanded="false">addressedBy<span class="many">many</span><span class="ar">←</span><span class="tg">Claim</span></button></div>
+          <div class="attrs"><button type="button" class="pill inv" data-tip="The claims proposing answers here: &lt;code&gt;addresses&lt;/code&gt;, read from the question’s end." aria-expanded="false">addressedBy<span class="ar">←</span><span class="tg">Claim</span></button></div>
         </div>
         <p class="snote">Question and Protocol are the schema’s two <b>anchors</b>: durable things other records reach for.</p>
       </div>
       <div class="s-step st-claim" data-b="2" data-p="1">
         <p class="nlab">02 · Claim<span class="also">hypothesis</span></p>
         <h3>A claim proposes an answer.</h3>
-        <p>Atomic, and allowed to be wrong. A claim addresses its question and stays in the record even when the field turns against it: being contested is data, not deletion.</p>
+        <p>Atomic assertion about the world, and allowed to be wrong. A claim addresses its question and stays in the record even when the field turns against it.</p>
         <p class="def"><span>In the schema</span>An atomic, generalized assertion about the world that (proposes to) answer a research question.</p>
         <div class="ex">
           <p class="tag">In the DNA story</p>
-          <div class="ex-row"><div><p class="lead">DNA forms a triple helix.</p><p class="note">Pauling &amp; Corey, 1953: “a three-chain structure, each chain a helix… related by a threefold axis.” Famously <b>wrong</b>.</p></div></div>
+          <div class="ex-row"><div><p class="lead">DNA forms a double helix.</p><p class="note">Watson &amp; Crick, 1953: “a radically different structure… two helical chains each coiled round the same axis.”</p></div></div>
         </div>
         <div class="rel">
           <p class="rel-label"><span class="on">Claim</span> points to</p>
-          <div class="attrs"><button type="button" class="pill" data-tip="The open question this claim proposes to answer." aria-expanded="false">addresses<span class="many">many</span><span class="ar">→</span><span class="tg">Question</span></button><button type="button" class="pill" data-tip="A claim this argues for. Claims and Evidence can both take sides." aria-expanded="false">supports<span class="many">many</span><span class="ar">→</span><span class="tg">Claim</span></button><button type="button" class="pill" data-tip="A claim this argues against. Claims and Evidence can both take sides." aria-expanded="false">opposes<span class="many">many</span><span class="ar">→</span><span class="tg">Claim</span></button></div>
+          <div class="attrs"><button type="button" class="pill" data-tip="The open question this claim proposes to answer." aria-expanded="false">addresses<span class="ar">→</span><span class="tg">Question</span></button><button type="button" class="pill" data-tip="A claim this argues for. Claims and Evidence can both take sides." aria-expanded="false">supports<span class="ar">→</span><span class="tg">Claim</span></button><button type="button" class="pill" data-tip="A claim this argues against. Claims and Evidence can both take sides." aria-expanded="false">opposes<span class="ar">→</span><span class="tg">Claim</span></button></div>
           <p class="rel-label">Pointed to by</p>
-          <div class="attrs"><button type="button" class="pill inv" data-tip="Arguments in favour: &lt;code&gt;supports&lt;/code&gt;, read from the claim’s end." aria-expanded="false">supportedBy<span class="many">many</span><span class="ar">←</span><span class="tg">Argument</span></button><button type="button" class="pill inv" data-tip="Arguments against: &lt;code&gt;opposes&lt;/code&gt;, read from the claim’s end." aria-expanded="false">opposedBy<span class="many">many</span><span class="ar">←</span><span class="tg">Argument</span></button></div>
+          <div class="attrs"><button type="button" class="pill inv" data-tip="Evidence or claims in favour: &lt;code&gt;supports&lt;/code&gt;, read from the claim’s end." aria-expanded="false">supportedBy<span class="ar">←</span><span class="tg">Evidence or Claim</span></button><button type="button" class="pill inv" data-tip="Evidence or claims against: &lt;code&gt;opposes&lt;/code&gt;, read from the claim’s end." aria-expanded="false">opposedBy<span class="ar">←</span><span class="tg">Evidence or Claim</span></button></div>
         </div>
-        <p class="snote">An <b>Argument</b> is anything that can take a side: a Claim or a piece of Evidence. <code>supports</code> and <code>opposes</code> are the pair that make a graph <i>argue</i> rather than merely cite.</p>
+        <p class="snote"><code>supports</code> and <code>opposes</code> are the pair that make a graph <i>argue</i> rather than merely cite.</p>
       </div>
       <div class="s-step st-evidence" data-b="3" data-p="2">
         <p class="nlab">03 · Evidence<span class="also">result · observation · data artifact</span></p>
         <h3>Evidence takes a side.</h3>
-        <p>One empirical observation that supports or opposes a claim, pointing back at a plain statement of what was seen, the figure, the experiment and the paper it came from. A claim can be traced down to the literal pixels.</p>
+        <p>One empirical observation that supports or opposes a claim. It says in plain words what was seen, and points back at the figure, the experiment and the paper it came from. A claim can be traced down to the literal pixels.</p>
         <p class="def"><span>In the schema</span>A specific empirical observation from a particular application of a research method.</p>
         <div class="ex">
           <p class="tag">In the DNA story</p>
-          <div class="ex-row"><svg class="artifact" width="54" height="54" viewBox="0 0 62 62" aria-hidden="true"><rect width="62" height="62" rx="8" fill="#181821"/><g fill="#efeede" opacity=".9"><g transform="translate(31 31) rotate(45)"><ellipse cx="0" cy="-20" rx="2.33" ry="3.4" opacity="0.412"/><ellipse cx="0" cy="-12" rx="5.00" ry="3.4" opacity="0.647"/><ellipse cx="0" cy="12" rx="5.00" ry="3.4" opacity="0.647"/><ellipse cx="0" cy="20" rx="2.33" ry="3.4" opacity="0.412"/></g><g transform="translate(31 31) rotate(-45)"><ellipse cx="0" cy="-20" rx="2.33" ry="3.4" opacity="0.412"/><ellipse cx="0" cy="-12" rx="5.00" ry="3.4" opacity="0.647"/><ellipse cx="0" cy="12" rx="5.00" ry="3.4" opacity="0.647"/><ellipse cx="0" cy="20" rx="2.33" ry="3.4" opacity="0.412"/></g><circle cx="31" cy="31" r="2.2"/></g></svg><div><p class="lead">Photo 51: X-ray diffraction of DNA fibres shows a repeating “X” with 3.4 nm periodicity.</p><p class="note">Franklin &amp; Gosling: “our conclusions differ from those of Pauling and Corey…”, so this Evidence <b>opposes</b> the triple-helix claim.</p></div></div>
+          <div class="ex-row"><svg class="artifact" width="54" height="54" viewBox="0 0 62 62" aria-hidden="true"><rect width="62" height="62" rx="8" fill="#181821"/><g fill="#efeede" opacity=".9"><g transform="translate(31 31) rotate(45)"><ellipse cx="0" cy="-20" rx="2.33" ry="3.4" opacity="0.412"/><ellipse cx="0" cy="-12" rx="5.00" ry="3.4" opacity="0.647"/><ellipse cx="0" cy="12" rx="5.00" ry="3.4" opacity="0.647"/><ellipse cx="0" cy="20" rx="2.33" ry="3.4" opacity="0.412"/></g><g transform="translate(31 31) rotate(-45)"><ellipse cx="0" cy="-20" rx="2.33" ry="3.4" opacity="0.412"/><ellipse cx="0" cy="-12" rx="5.00" ry="3.4" opacity="0.647"/><ellipse cx="0" cy="12" rx="5.00" ry="3.4" opacity="0.647"/><ellipse cx="0" cy="20" rx="2.33" ry="3.4" opacity="0.412"/></g><circle cx="31" cy="31" r="2.2"/></g></svg><div><p class="lead">Photo 51: X-ray diffraction of DNA fibres shows a repeating “X” with 3.4 nm periodicity.</p><p class="note">Franklin &amp; Gosling, 1953: “our general ideas are not inconsistent with the model proposed by Watson and Crick”, so this Evidence <b>supports</b> the double helix, and <b>opposes</b> the triple helix Pauling &amp; Corey had proposed that same year.</p></div></div>
         </div>
         <div class="rel">
           <p class="rel-label"><span class="on">Evidence</span> points to</p>
-          <div class="attrs"><button type="button" class="pill" data-tip="A claim this argues for. Claims and Evidence can both take sides." aria-expanded="false">supports<span class="many">many</span><span class="ar">→</span><span class="tg">Claim</span></button><button type="button" class="pill" data-tip="A claim this argues against. Claims and Evidence can both take sides." aria-expanded="false">opposes<span class="many">many</span><span class="ar">→</span><span class="tg">Claim</span></button><button type="button" class="pill" data-tip="What was observed, stated as a claim in its own right: “the pattern shows an X with 3.4 nm repeats”. Not the claim it argues for: that is &lt;code&gt;supports&lt;/code&gt; or &lt;code&gt;opposes&lt;/code&gt;." aria-expanded="false">observationStatement<span class="ar">→</span><span class="tg">Claim</span></button><button type="button" class="pill" data-tip="The artifact itself (figure, blot, dataset), kept as a pointer, never a payload." aria-expanded="false">observationBase<span class="ar">→</span><span class="tg">Entity</span></button><button type="button" class="pill" data-tip="The experiment or analysis that produced this observation." aria-expanded="false">observationOriginActivity<span class="ar">→</span><span class="tg">Activity</span></button><button type="button" class="pill" data-tip="The paper that reported this observation." aria-expanded="false">sourceDocument<span class="ar">→</span><span class="tg">SourceDocument</span></button></div>
-          <p class="rel-label">Pointed to by</p>
-          <div class="attrs"><button type="button" class="pill inv" data-tip="The study behind this evidence: &lt;code&gt;grounds&lt;/code&gt;, read from the other end." aria-expanded="false">is_grounded_in<span class="ar">←</span><span class="tg">Study</span></button></div>
+          <div class="attrs"><button type="button" class="pill" data-tip="A claim this argues for. Claims and Evidence can both take sides." aria-expanded="false">supports<span class="ar">→</span><span class="tg">Claim</span></button><button type="button" class="pill" data-tip="A claim this argues against. Claims and Evidence can both take sides." aria-expanded="false">opposes<span class="ar">→</span><span class="tg">Claim</span></button></div>
         </div>
-        <p class="snote">Three of these links leave the core: the figure is a <a href="https://www.w3.org/TR/prov-o/#Entity">PROV-O <b>Entity</b></a>, the experiment a <a href="https://www.w3.org/TR/prov-o/#Activity">PROV-O <b>Activity</b></a>, the paper a <b>SourceDocument</b>. They are covered by the use cases below.</p>
+        <div class="fields">
+          <p class="fields-h"><span>What the evidence records</span><span class="src"><span class="h-hover">hover a name</span><span class="h-tap">tap a name</span></span></p>
+          <p class="frow"><b>what</b><span class="fs"><button class="f" type="button" aria-expanded="false" data-tip="The key image or artifact itself (figure, blot, dataset), kept as a pointer, never a payload.">observationBase</button></span></p>
+          <p class="frow"><b>where from</b><span class="fs"><button class="f" type="button" aria-expanded="false" data-tip="The experiment, analysis or proof that produced the observation.">observationOriginActivity</button><span aria-hidden="true"> · </span><button class="f" type="button" aria-expanded="false" data-tip="The paper that reported it.">sourceDocument</button></span></p>
+        </div>
       </div>
       <div class="s-step st-study" data-b="4" data-p="3">
         <p class="nlab">04 · Study<span class="also">experiment · analysis · event</span></p>
@@ -406,11 +406,11 @@
         </div>
         <div class="rel">
           <p class="rel-label"><span class="on">Study</span> points to</p>
-          <div class="attrs"><button type="button" class="pill" data-tip="The reusable recipe this study ran." aria-expanded="false">follows<span class="many">many</span><span class="ar">→</span><span class="tg">Protocol</span></button><button type="button" class="pill" data-tip="The evidence this study produced." aria-expanded="false">grounds<span class="many">many</span><span class="ar">→</span><span class="tg">Evidence</span></button></div>
+          <div class="attrs"><button type="button" class="pill" data-tip="The reusable recipe this study ran." aria-expanded="false">follows<span class="ar">→</span><span class="tg">Protocol</span></button><button type="button" class="pill" data-tip="The evidence this study produced." aria-expanded="false">grounds<span class="ar">→</span><span class="tg">Evidence</span></button></div>
           <p class="rel-label">Pointed to by</p>
-          <div class="attrs"><button type="button" class="pill inv" data-tip="Requests asking for this study to be run. There is no inverse slot: the link is stored on the Request, as &lt;code&gt;request_for&lt;/code&gt;." aria-expanded="false"><span class="tg">Request</span><span class="many">many</span><span class="ar">·</span>request_for<span class="ar">→</span></button></div>
+          <div class="attrs"><button type="button" class="pill inv" data-tip="Requests asking for this study to be run. There is no inverse slot: the link is stored on the Request, as &lt;code&gt;request_for&lt;/code&gt;." aria-expanded="false"><span class="tg">Request</span><span class="ar">·</span>request_for<span class="ar">→</span></button></div>
         </div>
-        <p class="snote">Study and Protocol are the schema’s two kinds of <a href="https://www.w3.org/TR/prov-o/#Activity">PROV-O <b>Activity</b></a>: the doing, kept apart from the finding.</p>
+        <p class="snote">Not all evidence comes from a study: a proof, or a counter-example found in the field, can stand on its own. Study and Protocol are the schema’s two kinds of <a href="https://www.w3.org/TR/prov-o/#Activity">PROV-O <b>Activity</b></a>: the doing, kept apart from the finding.</p>
       </div>
       <div class="s-step st-protocol" data-b="5" data-p="4">
         <p class="nlab">05 · Protocol<span class="also">method</span></p>
@@ -422,10 +422,8 @@
           <div class="ex-row"><div><p class="lead">Isolate deoxyribose from calf thymus by… prepare the X-ray chamber by… place the fibres in the beam…</p><p class="note">A recipe, written once: many Studies can follow it.</p></div></div>
         </div>
         <div class="rel">
-          <p class="rel-label"><span class="on">Protocol</span> points to</p>
-          <p class="none">Nothing: other records reach for it.</p>
           <p class="rel-label">Pointed to by</p>
-          <div class="attrs"><button type="button" class="pill inv" data-tip="The studies that have run this recipe. There is no inverse slot: the link is stored on the Study, as &lt;code&gt;follows&lt;/code&gt;." aria-expanded="false"><span class="tg">Study</span><span class="many">many</span><span class="ar">·</span>follows<span class="ar">→</span></button></div>
+          <div class="attrs"><button type="button" class="pill inv" data-tip="The studies that have run this recipe. There is no inverse slot: the link is stored on the Study, as &lt;code&gt;follows&lt;/code&gt;." aria-expanded="false"><span class="tg">Study</span><span class="ar">·</span>follows<span class="ar">→</span></button></div>
         </div>
       </div>
       <div class="s-step st-request" data-b="6" data-p="5">
@@ -435,18 +433,18 @@
         <p class="def"><span>In the schema</span>A unit of work the community can pick up, shaped like an issue in a tracker.</p>
         <div class="ex">
           <p class="tag">In the DNA story</p>
-          <div class="ex-row"><div><p class="lead">Requested: a cleaner diffraction run to settle one helix vs. three.</p><p class="note">Unclaimed: it sits in the graph until someone picks it up.</p></div></div>
+          <div class="ex-row"><div><p class="lead">Requested: a cleaner diffraction run to settle two strands vs. three.</p><p class="note">Unclaimed: it sits in the graph until someone picks it up.</p></div></div>
         </div>
         <div class="rel">
           <p class="rel-label"><span class="on">Request</span> points to</p>
-          <div class="attrs"><button type="button" class="pill" data-tip="The study this request wants someone to run." aria-expanded="false">request_for<span class="many">many</span><span class="ar">→</span><span class="tg">Study</span></button><button type="button" class="pill" data-tip="The claim this request wants settled." aria-expanded="false">request_target<span class="many">many</span><span class="ar">→</span><span class="tg">Claim</span></button></div>
+          <div class="attrs"><button type="button" class="pill" data-tip="The study this request wants someone to run." aria-expanded="false">request_for<span class="ar">→</span><span class="tg">Study</span></button><button type="button" class="pill" data-tip="The claim this request wants settled." aria-expanded="false">request_target<span class="ar">→</span><span class="tg">Claim</span></button></div>
         </div>
       </div>
       <div class="s-step st-graph" data-b="7" data-p="6">
         <p class="nlab">The graph</p>
         <h3>Six records. One queryable field.</h3>
-        <p>Every record signed, dated, and linked. A funder, or an AI agent, can ask a live field which claims hold, which are contested, and which questions are still open. The triple helix was wrong; the graph shows exactly how the evidence overturned it.</p>
-        <p class="step-links"><a href="/schema/">Schema reference <span class="arr" aria-hidden="true">&rarr;</span></a><a href="#beyond">Beyond the core <span class="arr" aria-hidden="true">&darr;</span></a></p>
+        <p>Every record signed, dated, and linked. A funder, or an AI agent, can ask a live field which claims hold, which are contested, and which questions are still open. The triple helix stays in the record, with the evidence that opposes it.</p>
+        <p class="step-links"><a href="/schema/">Full schema <span class="arr" aria-hidden="true">&rarr;</span></a><a href="#beyond">Beyond the core <span class="arr" aria-hidden="true">&darr;</span></a></p>
       </div>
     </div>
     <div class="schema-fig" id="schema-fig" aria-hidden="true">
