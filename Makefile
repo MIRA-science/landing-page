@@ -10,5 +10,7 @@ schema:
 	cp -r privacy public/
 	cp -r seminars public/
 	cp -r use-cases public/
+	cp -r proposals public/
+	cp -r entries public/
 
 .PHONY: all schema

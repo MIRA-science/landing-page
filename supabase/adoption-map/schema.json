@@ -1,0 +1,210 @@
+{
+  "baseName": "MIRA Adoption Map",
+  "tables": [
+    {
+      "name": "Processes",
+      "description": "Subprocesses of the scientific process: blocks (activities) and arrows (dataflows) of the tldraw process map, both as-is and as MIRA would transform them.",
+      "fields": [
+        {"name": "Name", "type": "singleLineText"},
+        {"name": "Also known as", "type": "singleLineText",
+         "description": "Other names different groups use for this process, comma-separated. Keep Name as the canonical one."},
+        {"name": "Kind", "type": "singleSelect", "description": "Activity = a block on the map; Dataflow = an arrow between two processes.",
+         "options": {"choices": [{"name": "Activity"}, {"name": "Dataflow"}]}},
+        {"name": "Description", "type": "multilineText"},
+        {"name": "Parent process", "type": "multipleRecordLinks", "cardinality": "one", "linkedTable": "Processes", "inverseName": "Subprocesses",
+         "description": "The enclosing process, if this is a subprocess."},
+        {"name": "Flows from", "type": "multipleRecordLinks", "cardinality": "one", "linkedTable": "Processes", "inverseName": "Outgoing flows",
+         "description": "Dataflows only: the source process."},
+        {"name": "Flows to", "type": "multipleRecordLinks", "cardinality": "one", "linkedTable": "Processes", "inverseName": "Incoming flows",
+         "description": "Dataflows only: the target process."},
+        {"name": "Traditional form", "type": "multilineText", "description": "How this happens today, without MIRA (e.g. peer review)."},
+        {"name": "MIRA form", "type": "multilineText", "description": "How this happens with MIRA (e.g. comment in the MIRA commons)."},
+        {"name": "Status", "type": "singleSelect",
+         "options": {"choices": [{"name": "As-is"}, {"name": "Transformed by MIRA"}, {"name": "New with MIRA"}]}},
+        {"name": "Performed by", "type": "multipleRecordLinks", "linkedTable": "Personas", "inverseName": "Performs"},
+        {"name": "Entry point for", "type": "multipleRecordLinks", "linkedTable": "Personas", "inverseName": "Entry points",
+         "description": "Personas for whom this process can be their first contact with MIRA."},
+        {"name": "Entry point: how", "type": "multilineText"},
+        {"name": "Diffusion point for", "type": "multipleRecordLinks", "linkedTable": "Personas", "inverseName": "Diffusion points",
+         "description": "Personas through whom MIRA practice spreads from this process."},
+        {"name": "Diffusion point: how", "type": "multilineText"},
+        {"name": "Prior-art stage", "type": "multipleSelects",
+         "description": "Matching stage(s) in published research lifecycles (RDMkit, CESSDA, ACRL).",
+         "options": {"choices": [
+           {"name": "Plan"}, {"name": "Collect"}, {"name": "Process"}, {"name": "Analyse"}, {"name": "Preserve"},
+           {"name": "Share"}, {"name": "Reuse"}, {"name": "Organise & Document"}, {"name": "Store"}, {"name": "Protect"},
+           {"name": "Publish"}, {"name": "Discover"}, {"name": "Authoring"}, {"name": "Peer review"},
+           {"name": "Discovery & Dissemination"}]}},
+        {"name": "tldraw ref", "type": "singleLineText", "description": "Shape ID or deep link in the tldraw map."}
+      ]
+    },
+    {
+      "name": "Personas",
+      "description": "Actors in the scientific process.",
+      "fields": [
+        {"name": "Name", "type": "singleLineText"},
+        {"name": "Description", "type": "multilineText"},
+        {"name": "Specializes", "type": "multipleRecordLinks", "linkedTable": "Personas", "inverseName": "Specializations",
+         "description": "A more general persona this one is a kind of."},
+        {"name": "Category", "type": "singleSelect",
+         "options": {"choices": [{"name": "Producer"}, {"name": "Consumer"}, {"name": "Curator"}, {"name": "Evaluator"},
+                                 {"name": "Funder"}, {"name": "Infrastructure"}]}},
+        {"name": "Flywheel role", "type": "multipleSelects",
+         "description": "Role in the minimal adoption loop (Input / Evaluation / Consumption users).",
+         "options": {"choices": [{"name": "Input"}, {"name": "Evaluation"}, {"name": "Consumption"}]}},
+        {"name": "Goals / incentives", "type": "multilineText"},
+        {"name": "Pain points", "type": "multilineText"},
+        {"name": "Network reach", "type": "singleSelect", "description": "How many other personas they influence.",
+         "options": {"choices": [{"name": "Low"}, {"name": "Medium"}, {"name": "High"}]}}
+      ]
+    },
+    {
+      "name": "Use Cases",
+      "description": "What a persona wants to do, at two levels: Goal (why) and Use case (what). Composite rows (Composed of) express journeys (a Sequence), facets (Aspects), and alternative means to a goal (Means). See GUIDE.md.",
+      "fields": [
+        {"name": "Name", "type": "singleLineText", "description": "Phrase as an action: \"Contribute a MIRA comment on a claim\"."},
+        {"name": "Primary persona", "type": "multipleRecordLinks", "linkedTable": "Personas", "inverseName": "Primary in use cases",
+         "description": "Whose point of view this use case is written from. Normally one."},
+        {"name": "Counterpart personas", "type": "multipleRecordLinks", "linkedTable": "Personas", "inverseName": "Counterpart in use cases",
+         "description": "The other side of the interaction (e.g. the PI in a funder's grant evaluation)."},
+        {"name": "Also used by", "type": "multipleRecordLinks", "linkedTable": "Personas", "inverseName": "Also in use cases",
+         "description": "Other personas with the same use case, to avoid duplicating rows."},
+        {"name": "Level", "type": "singleSelect",
+         "description": "Goal = an end in itself (the why); Use case = something a persona or agent does (the what; vote at this level). A journey is a use case whose parts form a Sequence.",
+         "options": {"choices": [{"name": "Goal"}, {"name": "Use case"}]}},
+        {"name": "Composed of", "type": "multipleRecordLinks", "ordered": true, "linkedTable": "Use Cases", "inverseName": "Part of",
+         "description": "Children of this row; their relation is given by Composition type. For a Sequence, the order in this cell is the order of the steps."},
+        {"name": "Composition type", "type": "singleSelect",
+         "description": "How the children relate to this row. Sequence = ordered steps of a journey (do them in order). Aspects = facets (you need ALL of them). Means = alternative ways to reach this goal (ANY ONE will do; different tools often sit on different means).",
+         "options": {"choices": [{"name": "Sequence"}, {"name": "Aspects"}, {"name": "Means"}]}},
+        {"name": "Horizon", "type": "singleSelect",
+         "options": {"choices": [{"name": "Currently possible"}, {"name": "Aspirational"}]}},
+        {"name": "Novelty", "type": "singleSelect",
+         "options": {"choices": [{"name": "New with MIRA"}, {"name": "Classical, transformed"}, {"name": "Classical, improved"}]}},
+        {"name": "Processes", "type": "multipleRecordLinks", "linkedTable": "Processes", "inverseName": "Use cases"},
+        {"name": "Narrative", "type": "multilineText"},
+        {"name": "Current practice", "type": "multilineText"},
+        {"name": "MIRA practice", "type": "multilineText"},
+        {"name": "Benefit to persona", "type": "multilineText"},
+        {"name": "Virality point?", "type": "checkbox", "description": "Doing this exposes MIRA to new people.",
+         "options": {"icon": "check", "color": "greenBright"}},
+        {"name": "Depends on", "type": "multipleRecordLinks", "linkedTable": "Use Cases", "inverseName": "Prerequisite for",
+         "description": "Prerequisites (as opposed to parts, see Composed of)."},
+        {"name": "Source", "type": "singleLineText", "description": "Where this row came from (e.g. the Google Doc section)."}
+      ]
+    },
+    {
+      "name": "Adoption Value",
+      "description": "Value to MIRA when a persona adopts it: how adoption spreads, feeds the commons, or backfires.",
+      "fields": [
+        {"name": "Name", "type": "singleLineText"},
+        {"name": "Type", "type": "singleSelect",
+         "options": {"choices": [{"name": "Enriches commons"}, {"name": "Institutional adoption"}, {"name": "Mandate"},
+                                 {"name": "Incentive"}, {"name": "Funding"}, {"name": "Teaching/onboarding"},
+                                 {"name": "Socialization"}, {"name": "Feedback/iteration"}, {"name": "Virality"},
+                                 {"name": "Tool diversity"}, {"name": "Reputation/authority"}]}},
+        {"name": "Sign", "type": "singleSelect", "description": "+ helps MIRA; − is a risk.",
+         "options": {"choices": [{"name": "+"}, {"name": "−"}]}},
+        {"name": "Personas", "type": "multipleRecordLinks", "linkedTable": "Personas", "inverseName": "Adoption value"},
+        {"name": "Use cases", "type": "multipleRecordLinks", "linkedTable": "Use Cases", "inverseName": "Adoption value"},
+        {"name": "Description", "type": "multilineText"}
+      ]
+    },
+    {
+      "name": "Members",
+      "description": "Consortium participants.",
+      "fields": [
+        {"name": "Name", "type": "singleLineText"},
+        {"name": "Organization", "type": "singleLineText"},
+        {"name": "Bio", "type": "multilineText", "description": "A few lines on who you are and what you work on, shown to other members."},
+        {"name": "ORCID", "type": "url", "description": "https://orcid.org/…"},
+        {"name": "Airtable user", "type": "singleCollaborator"},
+        {"name": "Personas I can speak for", "type": "multipleRecordLinks", "linkedTable": "Personas", "inverseName": "Spoken for by"}
+      ]
+    },
+    {
+      "name": "Tools",
+      "description": "Existing and wanted tools. A missing tool is a row with Maturity = Wanted.",
+      "fields": [
+        {"name": "Name", "type": "singleLineText"},
+        {"name": "Description", "type": "multilineText"},
+        {"name": "Variant of", "type": "multipleRecordLinks", "cardinality": "one", "linkedTable": "Tools", "inverseName": "Variants",
+         "description": "Tool family, e.g. the different extractors."},
+        {"name": "Organization", "type": "singleLineText"},
+        {"name": "Maintainers", "type": "multipleRecordLinks", "linkedTable": "Members", "inverseName": "Tools maintained"},
+        {"name": "URL", "type": "url"},
+        {"name": "Repository", "type": "url"},
+        {"name": "Maturity", "type": "singleSelect",
+         "options": {"choices": [{"name": "Wanted"}, {"name": "Idea"}, {"name": "Prototype"}, {"name": "In use"}, {"name": "Production"}]}},
+        {"name": "Scope", "type": "multipleSelects",
+         "description": "Local = enables MIRA thinking internally; Global = puts local thinking in a global context.",
+         "options": {"choices": [{"name": "Local"}, {"name": "Global"}]}}
+      ]
+    },
+    {
+      "name": "Proposals",
+      "description": "What would serve use cases: a schema, a tool, a convention, or several. On the map these are chiefly tools: which tool serves which use cases and processes, and for whom. The rows are the proposals page's public.proposals; the map adds its columns. The HOW of a tool is the use case it serves: link that use case (add it if missing) rather than describing it here.",
+      "fields": [
+        {"name": "Name", "type": "singleLineText", "description": "What it is, e.g. \"Semble: Curate a collection of links\"."},
+        {"name": "Purpose", "type": "multilineText", "description": "What it is for, or what it does."},
+        {"name": "Kinds", "type": "multipleSelects", "description": "What it holds: a schema, a tool, a convention, or several.",
+         "options": {"choices": [{"name": "Schema"}, {"name": "Tool"}, {"name": "Convention"}]}},
+        {"name": "Status", "type": "singleSelect", "description": "How far along it is. A tool that serves its use cases today is In use.",
+         "options": {"choices": [{"name": "Idea"}, {"name": "Experimenting"}, {"name": "In use"}]}},
+        {"name": "Tool", "type": "multipleRecordLinks", "cardinality": "one", "linkedTable": "Tools", "inverseName": "Proposals",
+         "description": "The tool, when it holds one."},
+        {"name": "Use cases", "type": "multipleRecordLinks", "linkedTable": "Use Cases", "inverseName": "Proposals",
+         "description": "The use cases it serves."},
+        {"name": "Processes", "type": "multipleRecordLinks", "linkedTable": "Processes", "inverseName": "Proposals",
+         "description": "The processes it serves. Fill this, Use cases, or both."},
+        {"name": "Helps role", "type": "multipleSelects",
+         "options": {"choices": [{"name": "Author"}, {"name": "Consumer"}, {"name": "Sponsor"}, {"name": "Feedback between them"}]}}
+      ]
+    },
+    {
+      "name": "Priority Votes",
+      "description": "One row per member per use case.",
+      "fields": [
+        {"name": "Key", "type": "singleLineText", "description": "Convert to a formula after setup (see README)."},
+        {"name": "Member", "type": "multipleRecordLinks", "cardinality": "one", "linkedTable": "Members", "inverseName": "Votes"},
+        {"name": "Use case", "type": "multipleRecordLinks", "cardinality": "one", "linkedTable": "Use Cases", "inverseName": "Votes"},
+        {"name": "Individual value", "type": "rating", "description": "How much this improves things for the persona.",
+         "options": {"icon": "star", "max": 5, "color": "yellowBright"}},
+        {"name": "Flywheel contribution", "type": "rating", "description": "How much this feeds the minimal MIRA adoption loop.",
+         "options": {"icon": "star", "max": 5, "color": "orangeBright"}},
+        {"name": "Readiness", "type": "rating", "description": "Can we deliver this now, with current tools?",
+         "options": {"icon": "star", "max": 5, "color": "greenBright"}},
+        {"name": "Rationale", "type": "multilineText"}
+      ]
+    },
+    {
+      "name": "Leads",
+      "description": "Potential partners and pilots.",
+      "fields": [
+        {"name": "Organization", "type": "singleLineText"},
+        {"name": "Persona", "type": "multipleRecordLinks", "linkedTable": "Personas", "inverseName": "Leads"},
+        {"name": "Use cases", "type": "multipleRecordLinks", "linkedTable": "Use Cases", "inverseName": "Leads"},
+        {"name": "Consortium contact", "type": "multipleRecordLinks", "linkedTable": "Members", "inverseName": "Leads"},
+        {"name": "Stage", "type": "singleSelect",
+         "options": {"choices": [{"name": "Idea"}, {"name": "Contacted"}, {"name": "Interested"}, {"name": "Pilot"}]}},
+        {"name": "Notes", "type": "multilineText"}
+      ]
+    }
+  ],
+  "manualFields": [
+    {"table": "Processes", "name": "Tools now", "type": "Rollup",
+     "config": "Linked field: Proposals → field: In use tool? (a helper formula on Proposals: 1 when Status is \"In use\" and Kinds has Tool). Aggregation: SUM(values)"},
+    {"table": "Processes", "name": "Gap?", "type": "Formula", "config": "IF({Tools now}=0, \"⚠ gap\", \"\")"},
+    {"table": "Use Cases", "name": "Tools now", "type": "Rollup",
+     "config": "Linked field: Proposals → field: In use tool? (a helper formula on Proposals: 1 when Status is \"In use\" and Kinds has Tool). Aggregation: SUM(values)"},
+    {"table": "Use Cases", "name": "Gap?", "type": "Formula", "config": "IF({Tools now}=0, \"⚠ gap\", \"\")"},
+    {"table": "Use Cases", "name": "# votes", "type": "Count", "config": "Linked field: Votes"},
+    {"table": "Use Cases", "name": "Avg individual value", "type": "Rollup", "config": "Votes → Individual value, AVERAGE(values)"},
+    {"table": "Use Cases", "name": "Avg flywheel contribution", "type": "Rollup", "config": "Votes → Flywheel contribution, AVERAGE(values)"},
+    {"table": "Use Cases", "name": "Avg readiness", "type": "Rollup", "config": "Votes → Readiness, AVERAGE(values)"},
+    {"table": "Use Cases", "name": "Flywheel spread", "type": "Rollup", "config": "Votes → Flywheel contribution, MAX(values) - MIN(values)"},
+    {"table": "Use Cases", "name": "Priority score", "type": "Formula", "config": "{Avg flywheel contribution} * {Avg readiness}"},
+    {"table": "Priority Votes", "name": "Key", "type": "Formula (convert existing primary field)",
+     "config": "{Member} & \" / \" & {Use case}"}
+  ]
+}
